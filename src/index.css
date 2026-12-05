@@ -1,0 +1,63 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --belle-canvas: #FAF8F4;
+    --belle-surface: #FFFFFF;
+    --belle-silk: #F2ECE1;
+    --belle-border: #E5DEC9;
+    --belle-ink: #161412;
+    --belle-muted: #5C5346;
+    --belle-emerald: #0E3B2C;
+    --belle-gold: #B88A3B;
+  }
+
+  .dark {
+    --belle-canvas: #11100E;
+    --belle-surface: #1A1815;
+    --belle-silk: #221F1B;
+    --belle-border: #2F2A24;
+    --belle-ink: #F6F1E7;
+    --belle-muted: #B6AA99;
+    --belle-emerald: #175C45;
+    --belle-gold: #D1A654;
+  }
+
+  html, body {
+    scroll-behavior: smooth;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
+  #root {
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
+  h1, h2, h3, .font-serif-display {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    letter-spacing: -0.012em;
+    font-feature-settings: "liga" 1, "kern" 1;
+  }
+
+  .font-editorial-italic {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-style: italic;
+    font-weight: 500;
+  }
+
+  .font-mono-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

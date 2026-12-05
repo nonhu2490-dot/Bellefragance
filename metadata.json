@@ -1,0 +1,6 @@
+{
+  "name": "Belle Fragrances",
+  "description": "Perfumes artesanais brasileiros de alta fixação inspirados nos grandes clássicos internacionais. Sua essência, sua beleza, sua marca.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

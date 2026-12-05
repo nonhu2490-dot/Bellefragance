@@ -1,0 +1,262 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Artisanal Belle Fragrances 50ml Parfum product catalog item",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 140, "pattern": "^[a-z0-9\\-]+$" },
+        "inspiration": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "line": { "type": "string", "enum": ["Feminina", "Masculina", "Unissex"] },
+        "olfactoryFamily": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 1200 },
+        "volume": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "price": { "type": "number" },
+        "compareAtPrice": { "type": "number" },
+        "stock": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "bestseller": { "type": "boolean" },
+        "isNew": { "type": "boolean" },
+        "imageUrl": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "notesTop": { "type": "array" },
+        "notesHeart": { "type": "array" },
+        "notesBase": { "type": "array" },
+        "usageRecommendation": { "type": "string", "maxLength": 400 },
+        "intensity": { "type": "string", "maxLength": 60 },
+        "fixation": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "name",
+        "slug",
+        "inspiration",
+        "line",
+        "olfactoryFamily",
+        "description",
+        "volume",
+        "price",
+        "stock",
+        "active",
+        "featured",
+        "bestseller",
+        "isNew",
+        "imageUrl",
+        "notesTop",
+        "notesHeart",
+        "notesBase",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer or PDV order with payment and fulfillment state",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderNumber": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "channel": { "type": "string", "enum": ["online", "pdv"] },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "customerEmail": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "customerPhone": { "type": "string", "minLength": 6, "maxLength": 40 },
+        "customerDocument": { "type": "string", "maxLength": 32 },
+        "shippingCep": { "type": "string", "maxLength": 20 },
+        "shippingStreet": { "type": "string", "maxLength": 200 },
+        "shippingNumber": { "type": "string", "maxLength": 30 },
+        "shippingComplement": { "type": "string", "maxLength": 120 },
+        "shippingNeighborhood": { "type": "string", "maxLength": 120 },
+        "shippingCity": { "type": "string", "maxLength": 120 },
+        "shippingState": { "type": "string", "maxLength": 40 },
+        "shippingMethod": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "shippingCost": { "type": "number" },
+        "couponCode": { "type": "string", "maxLength": 40 },
+        "discountAmount": { "type": "number" },
+        "subtotal": { "type": "number" },
+        "total": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["infinitepay_pix", "infinitepay_card", "pdv_cash", "pdv_pix", "pdv_card"] },
+        "paymentStatus": { "type": "string", "enum": ["pendente", "pago", "cancelado"] },
+        "orderStatus": { "type": "string", "enum": ["pendente", "pago", "enviado", "entregue", "cancelado"] },
+        "infinitePayUrl": { "type": "string", "maxLength": 500 },
+        "infinitePayNsu": { "type": "string", "maxLength": 120 },
+        "itemCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "orderNumber",
+        "channel",
+        "customerName",
+        "customerEmail",
+        "customerPhone",
+        "shippingMethod",
+        "shippingCost",
+        "discountAmount",
+        "subtotal",
+        "total",
+        "paymentMethod",
+        "paymentStatus",
+        "orderStatus",
+        "itemCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrderItem": {
+      "title": "OrderItem",
+      "description": "Line item belonging to an order subcollection",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "volume": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "quantity": { "type": "integer" },
+        "unitPrice": { "type": "number" },
+        "lineTotal": { "type": "number" }
+      },
+      "required": ["id", "orderId", "productId", "productName", "volume", "quantity", "unitPrice", "lineTotal"]
+    },
+    "Coupon": {
+      "title": "Coupon",
+      "description": "Promotional discount coupon",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "discountType": { "type": "string", "enum": ["percentage", "fixed"] },
+        "discountValue": { "type": "number" },
+        "minOrderValue": { "type": "number" },
+        "maxUses": { "type": "integer" },
+        "usedCount": { "type": "integer" },
+        "expiresAt": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "code", "discountType", "discountValue", "minOrderValue", "maxUses", "usedCount", "expiresAt", "active", "createdAt", "updatedAt"]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Global storefront branding, shipping, social and InfinitePay settings",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "brandName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "slogan": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "heroTitle": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "heroSubtitle": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "heroCtaText": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "whatsappNumber": { "type": "string", "minLength": 8, "maxLength": 30 },
+        "whatsappMessage": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "instagramHandle": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "primaryColor": { "type": "string", "minLength": 4, "maxLength": 20 },
+        "accentColor": { "type": "string", "minLength": 4, "maxLength": 20 },
+        "freeShippingThreshold": { "type": "number" },
+        "flatShippingFee": { "type": "number" },
+        "infinitePayHandle": { "type": "string", "maxLength": 80 },
+        "seoTitle": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "seoDescription": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "brandName",
+        "slogan",
+        "heroTitle",
+        "heroSubtitle",
+        "heroCtaText",
+        "whatsappNumber",
+        "whatsappMessage",
+        "instagramHandle",
+        "primaryColor",
+        "accentColor",
+        "freeShippingThreshold",
+        "flatShippingFee",
+        "infinitePayHandle",
+        "seoTitle",
+        "seoDescription",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator identity document",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "NewsletterSubscriber": {
+      "title": "NewsletterSubscriber",
+      "description": "Newsletter signup record (PII protected)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "email", "createdAt"]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Customer contact inquiry (PII protected)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "email", "subject", "message", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Publicly readable catalog of Belle Fragrances perfumes; admin-only writes"
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer and PDV orders; strict PII isolation to order owner or admin"
+    },
+    "/orders/{orderId}/items/{itemId}": {
+      "schema": { "$ref": "#/entities/OrderItem" },
+      "description": "Line items subcollection gated by parent order ownership or admin"
+    },
+    "/coupons/{couponId}": {
+      "schema": { "$ref": "#/entities/Coupon" },
+      "description": "Discount coupons; admin-managed, single-doc active validation only"
+    },
+    "/site_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Storefront configuration; publicly readable, admin-only writes"
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Administrator role registry"
+    },
+    "/newsletter/{subscriberId}": {
+      "schema": { "$ref": "#/entities/NewsletterSubscriber" },
+      "description": "Newsletter email subscribers; admin-only reads to protect PII"
+    },
+    "/contact_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Customer contact inquiries; admin-only reads to protect PII"
+    }
+  }
+}
