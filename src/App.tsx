@@ -236,9 +236,7 @@ export default function App() {
   const handleBuyNow = (product: Product, qty = 1) => {
     addToCart(product, qty);
     setSelectedProduct(null);
-    setCartOpen(false);
-    setViewMode('checkout');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setCartOpen(true);
   };
 
   const updateCartQty = (productId: string, delta: number) => {
@@ -827,16 +825,18 @@ export default function App() {
       <CartDrawer
         isOpen={cartOpen}
         items={cart}
+        brandName={settings.brandName}
+        whatsappNumber={settings.whatsappNumber}
         freeShippingThreshold={settings.freeShippingThreshold}
+        flatShippingFee={settings.flatShippingFee}
         deliveryDraft={deliveryDraft}
         onUpdateDeliveryDraft={setDeliveryDraft}
         onClose={() => setCartOpen(false)}
         onUpdateQty={updateCartQty}
         onRemove={removeFromCart}
-        onCheckout={() => {
-          setCartOpen(false);
-          setViewMode('checkout');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+        onOrderSent={() => {
+          setCart([]);
+          setDeliveryDraft(EMPTY_DELIVERY_DRAFT);
         }}
       />
 

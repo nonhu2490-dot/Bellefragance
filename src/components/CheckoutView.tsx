@@ -262,52 +262,86 @@ export function CheckoutView({
     }
 
     setSubmitting(true);
-    try {
-      const resp = await fetch('/api/checkout', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          customerName: nameTrimmed,
-          customerEmail: emailTrimmed,
-          customerPhone: deliveryDraft.customerPhone.trim(),
-          customerDocument,
-          shippingCep: deliveryDraft.shippingCep,
-          shippingStreet: streetTrimmed,
-          shippingNumber: numberTrimmed,
-          shippingComplement: deliveryDraft.shippingComplement.trim(),
-          shippingNeighborhood: neighborhoodTrimmed,
-          shippingCity: cityTrimmed,
-          shippingState: stateTrimmed,
-          shippingMethod: activeShippingMethod,
-          paymentMethod,
-          couponCode: appliedCoupon?.code || '',
-          items: items.map((i) => ({ productId: i.product.id, quantity: i.quantity })),
-        }),
-      });
-      const data = await resp.json();
-      if (!resp.ok || !data?.order) {
-        setError(data?.error || 'Não foi possível finalizar o pedido.');
-        setSubmitting(false);
-        return;
-      }
+    const orderId = `ord-${Date.now().toString(36)}`;
+    const orderNumber = `JC-${Math.floor(1000 + Math.random() * 9000)}`;
+    const orderItems = items.map((i, idx) => ({
+      id: `itm-${orderId}-${idx}`,
+      orderId,
+      productId: i.product.id,
+      productName: i.product.name,
+      volume: i.product.volume,
+      quantity: i.quantity,
+      unitPrice: i.product.price,
+      lineTotal: Number((i.product.price * i.quantity).toFixed(2)),
+    }));
 
-      const waSummary = buildOrderWhatsAppSummary(data.order, settings.brandName);
-      const waUrl = buildWhatsAppOrderUrl(settings.whatsappNumber, waSummary);
+    const nowIso = new Date().toISOString();
+    const localOrder: Order = {
+      id: orderId,
+      orderNumber,
+      channel: 'online',
+      customerName: nameTrimmed,
+      customerEmail: emailTrimmed,
+      customerPhone: deliveryDraft.customerPhone.trim(),
+      customerDocument: customerDocument.trim(),
+      shippingCep: deliveryDraft.shippingCep.trim(),
+      shippingStreet: streetTrimmed,
+      shippingNumber: numberTrimmed,
+      shippingComplement: deliveryDraft.shippingComplement.trim(),
+      shippingNeighborhood: neighborhoodTrimmed,
+      shippingCity: cityTrimmed,
+      shippingState: stateTrimmed,
+      shippingMethod: activeShippingMethod,
+      shippingCost,
+      couponCode: appliedCoupon?.code || undefined,
+      discountAmount,
+      subtotal,
+      total,
+      paymentMethod,
+      paymentStatus: 'pendente',
+      orderStatus: 'pendente',
+      createdAt: nowIso,
+      updatedAt: nowIso,
+      itemCount,
+      items: orderItems,
+    };
 
-      setSubmittedOrder({
-        order: data.order,
-        waUrl,
-        waSummary,
-      });
-      onOrderCompleted(data.order);
+    const waSummary = buildOrderWhatsAppSummary(localOrder, settings.brandName);
+    const waUrl = buildWhatsAppOrderUrl(settings.whatsappNumber, waSummary);
 
-      // Automatically dispatch full order summary via wa.me to the store WhatsApp
-      dispatchWhatsAppAnchor(waUrl);
-    } catch {
-      setError('Falha de conexão com o servidor de checkout.');
-    } finally {
-      setSubmitting(false);
-    }
+    // Synchronously dispatch full order summary via wa.me to the store WhatsApp
+    dispatchWhatsAppAnchor(waUrl);
+
+    setSubmittedOrder({
+      order: localOrder,
+      waUrl,
+      waSummary,
+    });
+    onOrderCompleted(localOrder);
+    setSubmitting(false);
+
+    // Optional silent background registration (never blocks wa.me or shows connection error)
+    void fetch('/api/checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        customerName: nameTrimmed,
+        customerEmail: emailTrimmed,
+        customerPhone: deliveryDraft.customerPhone.trim(),
+        customerDocument,
+        shippingCep: deliveryDraft.shippingCep,
+        shippingStreet: streetTrimmed,
+        shippingNumber: numberTrimmed,
+        shippingComplement: deliveryDraft.shippingComplement.trim(),
+        shippingNeighborhood: neighborhoodTrimmed,
+        shippingCity: cityTrimmed,
+        shippingState: stateTrimmed,
+        shippingMethod: activeShippingMethod,
+        paymentMethod,
+        couponCode: appliedCoupon?.code || '',
+        items: items.map((i) => ({ productId: i.product.id, quantity: i.quantity })),
+      }),
+    }).catch(() => {});
   };
 
   const handleCopySummary = async (summary: string) => {

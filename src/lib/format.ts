@@ -74,7 +74,7 @@ export interface WhatsAppOrderSummaryInput {
   orderNumber: string;
   customerName: string;
   customerPhone: string;
-  customerEmail: string;
+  customerEmail?: string;
   customerDocument?: string;
   shippingStreet?: string;
   shippingNumber?: string;
@@ -121,8 +121,11 @@ export function buildOrderWhatsAppSummary(
     '*Dados do Cliente*',
     `Nome: ${order.customerName}`,
     `WhatsApp: ${order.customerPhone}`,
-    `E-mail: ${order.customerEmail}`,
   ];
+
+  if (order.customerEmail?.trim()) {
+    lines.push(`E-mail: ${order.customerEmail.trim()}`);
+  }
 
   if (order.customerDocument) {
     lines.push(`CPF: ${order.customerDocument}`);
