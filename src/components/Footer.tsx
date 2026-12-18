@@ -1,5 +1,6 @@
 import { ArrowRight, Check, Instagram, Lock, MessageCircle } from 'lucide-react';
 import React, { useState } from 'react';
+import { BRAND_LOGO_URL } from '../data/catalog';
 import { buildWhatsAppUrl } from '../lib/format';
 import { SiteSettings } from '../types/store';
 
@@ -44,10 +45,13 @@ export function Footer({ settings, onNavigate, onOpenAdmin }: FooterProps) {
       <div className="max-w-[1280px] mx-auto px-6 py-16 grid grid-cols-1 md:grid-cols-12 gap-12">
         {/* Brand Column */}
         <div className="md:col-span-4 space-y-4">
-          <div className="inline-flex items-baseline gap-2.5">
-            <span className="font-serif-display text-3xl italic font-semibold text-[#B88A3B] dark:text-[#D1A654]">
-              JC
-            </span>
+          <div className="inline-flex items-center gap-3">
+            <img
+              src={BRAND_LOGO_URL}
+              alt={settings.brandName}
+              referrerPolicy="no-referrer"
+              className="w-12 h-12 object-contain rounded-lg shrink-0"
+            />
             <div className="flex flex-col leading-none">
               <span className="font-serif-display text-2xl font-semibold tracking-tight text-[#161412] dark:text-[#F6F1E7]">
                 {settings.brandName}

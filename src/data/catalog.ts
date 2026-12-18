@@ -1,5 +1,6 @@
 import { BlogPost, Coupon, Order, Product, SiteSettings } from '../types/store';
 
+export const BRAND_LOGO_URL = 'https://i.postimg.cc/1zyrM6DX/IMG-20261217-WA0106.jpg';
 export const HERO_IMAGE = '/src/assets/images/hero_belle_editorial_1796495833324.jpg';
 export const IMG_FEM_GOLD = '/src/assets/images/bottle_feminina_gold_1796495833533.jpg';
 export const IMG_FEM_RUBY = '/src/assets/images/bottle_feminina_ruby_1796495833660.jpg';

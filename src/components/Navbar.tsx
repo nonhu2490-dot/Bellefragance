@@ -1,5 +1,6 @@
 import { Menu, ShoppingBag, X } from 'lucide-react';
 import { useState } from 'react';
+import { BRAND_LOGO_URL } from '../data/catalog';
 
 interface NavbarProps {
   brandName: string;
@@ -26,9 +27,12 @@ export function Navbar({ brandName, cartCount, onNavigate, onOpenCart }: NavbarP
           aria-label={brandName}
           className="inline-flex items-center gap-3 bg-transparent shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B88A3B] rounded-lg text-left"
         >
-          <span className="font-serif-display text-2xl sm:text-[28px] italic font-semibold tracking-tight text-[#B88A3B] dark:text-[#D1A654] leading-none">
-            JC
-          </span>
+          <img
+            src={BRAND_LOGO_URL}
+            alt={brandName}
+            referrerPolicy="no-referrer"
+            className="w-11 h-11 sm:w-12 sm:h-12 object-contain rounded-lg shrink-0"
+          />
           <span className="flex flex-col leading-none">
             <span className="font-serif-display text-xl sm:text-[24px] font-semibold tracking-[0.02em] text-[#161412] dark:text-[#F6F1E7] whitespace-nowrap">
               Jack

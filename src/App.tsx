@@ -26,8 +26,8 @@ import { ProductDetailModal } from './components/ProductDetailModal';
 import { SpotlightCard } from './components/ui/LuxuryPrimitives';
 import {
   BLOG_POSTS,
+  BRAND_LOGO_URL,
   DEFAULT_SITE_SETTINGS,
-  IMG_ATELIER_BOTANICAL,
   INITIAL_PRODUCTS,
 } from './data/catalog';
 import { EMPTY_DELIVERY_DRAFT } from './lib/correios';
@@ -159,17 +159,6 @@ export default function App() {
         stagger: 0.08,
         ease: 'power3.out',
         clearProps: 'transform,opacity',
-      });
-
-      gsap.to('.gsap-atelier-parallax', {
-        yPercent: -8,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: '#sobre',
-          start: 'top bottom',
-          end: 'bottom top',
-          scrub: 0.6,
-        },
       });
     }, rootRef);
 
@@ -548,14 +537,16 @@ export default function App() {
             id="sobre"
             className="border-y border-[#E5DEC9] dark:border-[#2F2A24] bg-white dark:bg-[#1A1815] overflow-x-clip"
           >
-            <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-16 md:py-24 grid grid-cols-1 lg:grid-cols-12 gap-12 items-stretch">
-              <div className="lg:col-span-6 min-w-0 rounded-2xl overflow-hidden border border-[#E5DEC9] dark:border-[#2F2A24] min-h-[300px] sm:min-h-[340px]">
-                <img
-                  src={IMG_ATELIER_BOTANICAL}
-                  alt="Curadoria Jack Cosméticos — Perfumes e cosméticos Natura, Eudora e O Boticário"
-                  referrerPolicy="no-referrer"
-                  className="gsap-atelier-parallax w-full h-[112%] object-cover"
-                />
+            <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-16 md:py-24 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+              <div className="lg:col-span-6 min-w-0 flex items-center justify-center">
+                <div className="w-full max-w-[460px] aspect-square rounded-2xl overflow-hidden border border-[#E5DEC9] dark:border-[#2F2A24] bg-[#FAF8F4] dark:bg-[#11100E] p-3 sm:p-4 flex items-center justify-center shadow-sm">
+                  <img
+                    src={BRAND_LOGO_URL}
+                    alt="Logo Oficial Jack Cosméticos — Natura, Eudora e O Boticário"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-contain rounded-xl"
+                  />
+                </div>
               </div>
 
               <div className="lg:col-span-6 min-w-0 flex flex-col justify-center space-y-6">
