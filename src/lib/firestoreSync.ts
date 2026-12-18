@@ -91,7 +91,6 @@ export async function syncCatalogToFirestore(
       accentColor: settings.accentColor.slice(0, 20),
       freeShippingThreshold: settings.freeShippingThreshold,
       flatShippingFee: settings.flatShippingFee,
-      infinitePayHandle: settings.infinitePayHandle.slice(0, 80),
       seoTitle: settings.seoTitle.slice(0, 140),
       seoDescription: settings.seoDescription.slice(0, 300),
       updatedAt: serverTimestamp(),

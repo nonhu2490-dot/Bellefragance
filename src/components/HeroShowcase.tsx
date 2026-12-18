@@ -1,6 +1,5 @@
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play, Search } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { BRAND_LOGO_URL } from '../data/catalog';
 import { Product, SiteSettings } from '../types/store';
 import { MagneticButton } from './ui/LuxuryPrimitives';
 
@@ -23,7 +22,6 @@ export function HeroShowcase({
   const slides = useMemo(() => {
     const active = products.filter((p) => p.active && p.imageUrl);
     if (active.length === 0) return [];
-    // Prioritize featured/bestsellers first, then rest of catalog so all registered products cycle
     const featuredFirst = [
       ...active.filter((p) => p.featured),
       ...active.filter((p) => !p.featured),
@@ -61,10 +59,7 @@ export function HeroShowcase({
   useEffect(() => {
     if (slides.length <= 1 || isPaused || reducedMotion) return;
     const timer = window.setInterval(() => {
-      setPrevIndex((currPrev) => {
-        void currPrev;
-        return activeIndex;
-      });
+      setPrevIndex(() => activeIndex);
       setActiveIndex((curr) => (curr + 1) % slides.length);
     }, 5200);
     return () => window.clearInterval(timer);
@@ -72,7 +67,6 @@ export function HeroShowcase({
 
   const currentProduct = slides[activeIndex] ?? null;
 
-  // Compact rail of 5 visible product thumbs centered/starting near current index
   const railIndices = useMemo(() => {
     if (slides.length === 0) return [];
     const count = Math.min(5, slides.length);
@@ -95,7 +89,6 @@ export function HeroShowcase({
           slides.map((item, idx) => {
             const isActive = idx === activeIndex;
             const isPrevious = idx === prevIndex;
-            // Render active, previous, and next slide images cleanly for butter-smooth crossfade
             const isNext = idx === (activeIndex + 1) % slides.length;
             if (!isActive && !isPrevious && !isNext) return null;
 
@@ -121,13 +114,13 @@ export function HeroShowcase({
         ) : (
           <img
             src={settings.heroImageUrl}
-            alt="Belle Fragrances — Coleção Signature"
+            alt="Jack Cosméticos — Perfumes e Cosméticos"
             referrerPolicy="no-referrer"
             className="w-full h-full object-cover"
           />
         )}
 
-        {/* Measured directional & radial high-contrast luxury scrims (>= 4.5:1 legibility) */}
+        {/* Measured directional & radial high-contrast scrims */}
         <div
           aria-hidden="true"
           className="absolute inset-0 z-[3] bg-gradient-to-r from-[#11100E]/92 via-[#11100E]/68 to-[#11100E]/28 pointer-events-none"
@@ -143,19 +136,16 @@ export function HeroShowcase({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end">
           {/* Left Editorial Column */}
           <div className="lg:col-span-7 min-w-0 space-y-6 md:space-y-7">
-            <div className="gsap-hero-stagger flex items-center gap-4">
-              <img
-                src={BRAND_LOGO_URL}
-                alt={settings.brandName}
-                referrerPolicy="no-referrer"
-                className="h-16 sm:h-20 w-auto max-w-[180px] object-contain bg-transparent shrink-0 drop-shadow-[0_4px_14px_rgba(0,0,0,0.75)]"
-              />
+            <div className="gsap-hero-stagger flex items-center gap-3.5">
+              <span className="font-serif-display italic text-2xl sm:text-3xl font-semibold text-[#E3BC73] leading-none">
+                JC
+              </span>
               <div className="text-[11px] tracking-[0.22em] sm:tracking-[0.26em] uppercase text-[#E3BC73] font-medium">
-                Maison Belle · Haute Parfumerie Artesanal
+                {settings.brandName} · Serra Talhada - PE
               </div>
             </div>
 
-            <h1 className="gsap-hero-stagger font-serif-display text-4xl sm:text-5xl lg:text-[64px] font-medium leading-[1.02] tracking-tight text-[#FAF8F4] [text-wrap:balance] break-words">
+            <h1 className="gsap-hero-stagger font-serif-display text-4xl sm:text-5xl lg:text-[62px] font-medium leading-[1.02] tracking-tight text-[#FAF8F4] [text-wrap:balance] break-words">
               {settings.heroTitle.includes(',') ? (
                 <>
                   <span>{settings.heroTitle.split(',')[0]},</span>{' '}
@@ -188,7 +178,7 @@ export function HeroShowcase({
                 className="px-6 sm:px-7 py-3.5 rounded-full text-sm font-medium border border-[#E5DEC9]/40 bg-[#11100E]/55 text-[#FAF8F4] hover:border-[#E3BC73] hover:bg-[#11100E]/80 transition-colors inline-flex items-center gap-2.5 cursor-pointer"
               >
                 <Search className="w-4 h-4 text-[#E3BC73]" />
-                <span>Buscar por Inspiração</span>
+                <span>Buscar Marca ou Produto</span>
               </button>
             </div>
 
@@ -202,7 +192,7 @@ export function HeroShowcase({
             <div className="gsap-hero-stagger lg:col-span-5 min-w-0 flex lg:justify-end">
               <div className="w-full max-w-sm rounded-2xl bg-[#161412]/84 border border-[#E5DEC9]/25 p-5 sm:p-6 space-y-4 transition-all duration-500 shadow-2xl">
                 <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-[#E3BC73]">
-                  <span>Em Cena no Ateliê</span>
+                  <span>Em Destaque na Loja</span>
                   <span className="font-mono-num text-[#E5DEC9]/80">
                     {String(activeIndex + 1).padStart(2, '0')} /{' '}
                     {String(slides.length).padStart(2, '0')}
@@ -214,7 +204,7 @@ export function HeroShowcase({
                   className="space-y-1.5 transition-opacity duration-500"
                 >
                   <div className="text-xs text-[#E5DEC9]/75">
-                    {currentProduct.line} · Inspiração: {currentProduct.inspiration}
+                    {currentProduct.inspiration} · {currentProduct.line}
                   </div>
                   <h2 className="font-serif-display text-2xl sm:text-3xl font-medium text-[#FAF8F4]">
                     {currentProduct.name}
@@ -234,7 +224,7 @@ export function HeroShowcase({
                     onClick={() => onSelectProduct(currentProduct)}
                     className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#FAF8F4]/10 hover:bg-[#E3BC73] text-xs font-medium text-[#FAF8F4] hover:text-[#161412] transition-colors cursor-pointer shrink-0"
                   >
-                    <span>Descobrir Notas</span>
+                    <span>Ver Detalhes</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
@@ -246,7 +236,6 @@ export function HeroShowcase({
         {/* Bottom Carousel Rail & Transition Controls */}
         {slides.length > 1 && (
           <div className="pt-6 border-t border-[#FAF8F4]/15 flex flex-col sm:flex-row sm:items-center justify-between gap-4 min-w-0">
-            {/* Registered product quick-jump thumbnails (wrap cleanly without horizontal bar) */}
             <div className="flex flex-wrap items-center gap-2 min-w-0">
               {railIndices.map((idx) => {
                 const item = slides[idx];
@@ -281,7 +270,6 @@ export function HeroShowcase({
               })}
             </div>
 
-            {/* Arrow + Play/Pause Controls */}
             <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
               <button
                 type="button"
@@ -294,7 +282,7 @@ export function HeroShowcase({
               <button
                 type="button"
                 onClick={() => goToSlide(activeIndex - 1)}
-                aria-label="Perfume anterior"
+                aria-label="Produto anterior"
                 className="p-2.5 rounded-full border border-[#FAF8F4]/25 bg-[#11100E]/60 text-[#FAF8F4] hover:border-[#E3BC73] transition-colors cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
@@ -302,7 +290,7 @@ export function HeroShowcase({
               <button
                 type="button"
                 onClick={() => goToSlide(activeIndex + 1)}
-                aria-label="Próximo perfume"
+                aria-label="Próximo produto"
                 className="p-2.5 rounded-full border border-[#FAF8F4]/25 bg-[#11100E]/60 text-[#FAF8F4] hover:border-[#E3BC73] transition-colors cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" />
@@ -312,31 +300,31 @@ export function HeroShowcase({
         )}
       </div>
 
-      {/* 4-column craft strip below hero split */}
+      {/* 4-column store promise strip */}
       <div className="relative z-10 border-t border-[#E5DEC9]/20 bg-[#FAF8F4] dark:bg-[#1A1815] text-[#161412] dark:text-[#F6F1E7]">
         <div className="max-w-[1280px] mx-auto px-6 py-5 grid grid-cols-2 lg:grid-cols-4 gap-6 text-xs">
           <div>
-            <div className="font-medium">Parfum 50ml Artesanal</div>
+            <div className="font-medium">Natura · Eudora · O Boticário</div>
             <div className="text-[#5C5346] dark:text-[#B6AA99] mt-0.5">
-              28% de concentração de essência pura
+              Perfumes, hidratantes e kits originais lacrados
             </div>
           </div>
           <div>
-            <div className="font-medium">Busca por Inspiração</div>
+            <div className="font-medium">Serra Talhada - PE</div>
             <div className="text-[#5C5346] dark:text-[#B6AA99] mt-0.5">
-              Encontre sua releitura pelo clássico original
+              Entrega rápida local ou retirada combinada
             </div>
           </div>
           <div>
-            <div className="font-medium">InfinitePay · Pix & 12x</div>
+            <div className="font-medium">Pix & Cartão em até 12x</div>
             <div className="text-[#5C5346] dark:text-[#B6AA99] mt-0.5">
-              Pix taxa zero ou parcelamento em até 12x
+              Pagamento facilitado no Pix ou parcelado no cartão
             </div>
           </div>
           <div>
-            <div className="font-medium">Frete Grátis Brasil</div>
+            <div className="font-medium">Correios para Todo Brasil</div>
             <div className="text-[#5C5346] dark:text-[#B6AA99] mt-0.5 font-mono-num">
-              Acima de R$ {settings.freeShippingThreshold.toFixed(0)}
+              Frete grátis acima de R$ {settings.freeShippingThreshold.toFixed(0)}
             </div>
           </div>
         </div>

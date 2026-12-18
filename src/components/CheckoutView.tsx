@@ -1,9 +1,11 @@
 import {
   ArrowLeft,
+  Banknote,
   Check,
   CheckCircle2,
+  Copy,
   CreditCard,
-  ExternalLink,
+  MessageCircle,
   Package,
   QrCode,
   ShieldCheck,
@@ -20,8 +22,25 @@ import {
   normalizeCep,
   resolveSelectedCorreiosOption,
 } from '../lib/correios';
-import { formatBRL, formatInstallment } from '../lib/format';
+import {
+  buildOrderWhatsAppSummary,
+  buildWhatsAppOrderUrl,
+  formatBRL,
+  formatInstallment,
+} from '../lib/format';
 import { CartItem, DeliveryDraft, Order, PaymentMethod, SiteSettings } from '../types/store';
+
+function dispatchWhatsAppAnchor(url: string) {
+  if (typeof document === 'undefined') return;
+  const link = document.createElement('a');
+  link.href = url;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.style.display = 'none';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+}
 
 interface CheckoutViewProps {
   items: CartItem[];
@@ -42,7 +61,7 @@ export function CheckoutView({
 }: CheckoutViewProps) {
   const [customerEmail, setCustomerEmail] = useState('');
   const [customerDocument, setCustomerDocument] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('infinitepay_pix');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('pix');
 
   const [cepNotice, setCepNotice] = useState('');
   const [lookingUpCep, setLookingUpCep] = useState(false);
@@ -58,14 +77,12 @@ export function CheckoutView({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
-  const [paymentSession, setPaymentSession] = useState<{
+  const [submittedOrder, setSubmittedOrder] = useState<{
     order: Order;
-    checkoutUrl: string | null;
-    mode: 'live' | 'sandbox';
-    confirmToken: string | null;
+    waUrl: string;
+    waSummary: string;
   } | null>(null);
-  const [confirmedOrder, setConfirmedOrder] = useState<Order | null>(null);
-  const [confirmingSandbox, setConfirmingSandbox] = useState(false);
+  const [copiedSummary, setCopiedSummary] = useState(false);
 
   const subtotal = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
@@ -213,27 +230,54 @@ export function CheckoutView({
   const handleSubmitOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+
+    const nameTrimmed = deliveryDraft.customerName.trim();
+    const emailTrimmed = customerEmail.trim();
+    const phoneDigits = deliveryDraft.customerPhone.replace(/\D/g, '');
+    const streetTrimmed = deliveryDraft.shippingStreet.trim();
+    const numberTrimmed = deliveryDraft.shippingNumber.trim();
+    const neighborhoodTrimmed = deliveryDraft.shippingNeighborhood.trim();
+    const cityTrimmed = deliveryDraft.shippingCity.trim();
+    const stateTrimmed = deliveryDraft.shippingState.trim().toUpperCase();
+
+    if (nameTrimmed.length < 3 || nameTrimmed.split(/\s+/).length < 2) {
+      setError('Informe seu nome completo (nome e sobrenome) antes de finalizar.');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailTrimmed)) {
+      setError('Informe um endereço de e-mail válido.');
+      return;
+    }
+    if (phoneDigits.length < 10) {
+      setError('Informe um número de WhatsApp válido com DDD.');
+      return;
+    }
     if (cleanCep.length !== 8 || !lookupCepRegionLocal(cleanCep)) {
       setError('Informe um CEP válido com 8 dígitos para calcular o envio pelos Correios.');
       return;
     }
+    if (streetTrimmed.length < 2 || !numberTrimmed || neighborhoodTrimmed.length < 2 || cityTrimmed.length < 2 || stateTrimmed.length !== 2) {
+      setError('Preencha o endereço completo de entrega (rua, número, bairro, cidade e UF).');
+      return;
+    }
+
     setSubmitting(true);
     try {
-      const resp = await fetch('/api/checkout/infinitepay', {
+      const resp = await fetch('/api/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          customerName: deliveryDraft.customerName,
-          customerEmail,
-          customerPhone: deliveryDraft.customerPhone,
+          customerName: nameTrimmed,
+          customerEmail: emailTrimmed,
+          customerPhone: deliveryDraft.customerPhone.trim(),
           customerDocument,
           shippingCep: deliveryDraft.shippingCep,
-          shippingStreet: deliveryDraft.shippingStreet,
-          shippingNumber: deliveryDraft.shippingNumber,
-          shippingComplement: deliveryDraft.shippingComplement,
-          shippingNeighborhood: deliveryDraft.shippingNeighborhood,
-          shippingCity: deliveryDraft.shippingCity,
-          shippingState: deliveryDraft.shippingState,
+          shippingStreet: streetTrimmed,
+          shippingNumber: numberTrimmed,
+          shippingComplement: deliveryDraft.shippingComplement.trim(),
+          shippingNeighborhood: neighborhoodTrimmed,
+          shippingCity: cityTrimmed,
+          shippingState: stateTrimmed,
           shippingMethod: activeShippingMethod,
           paymentMethod,
           couponCode: appliedCoupon?.code || '',
@@ -241,12 +285,24 @@ export function CheckoutView({
         }),
       });
       const data = await resp.json();
-      if (!resp.ok) {
-        setError(data.error || 'Não foi possível gerar o pagamento.');
+      if (!resp.ok || !data?.order) {
+        setError(data?.error || 'Não foi possível finalizar o pedido.');
         setSubmitting(false);
         return;
       }
-      setPaymentSession(data);
+
+      const waSummary = buildOrderWhatsAppSummary(data.order, settings.brandName);
+      const waUrl = buildWhatsAppOrderUrl(settings.whatsappNumber, waSummary);
+
+      setSubmittedOrder({
+        order: data.order,
+        waUrl,
+        waSummary,
+      });
+      onOrderCompleted(data.order);
+
+      // Automatically dispatch full order summary via wa.me to the store WhatsApp
+      dispatchWhatsAppAnchor(waUrl);
     } catch {
       setError('Falha de conexão com o servidor de checkout.');
     } finally {
@@ -254,54 +310,67 @@ export function CheckoutView({
     }
   };
 
-  const handleConfirmSandbox = async () => {
-    if (!paymentSession?.order || !paymentSession?.confirmToken) return;
-    setConfirmingSandbox(true);
+  const handleCopySummary = async (summary: string) => {
     try {
-      const resp = await fetch('/api/checkout/confirm-sandbox', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          orderId: paymentSession.order.id,
-          confirmToken: paymentSession.confirmToken,
-        }),
-      });
-      const data = await resp.json();
-      if (resp.ok && data.order) {
-        setConfirmedOrder(data.order);
-        onOrderCompleted(data.order);
-      } else {
-        setError(data.error || 'Não foi possível confirmar o pagamento.');
-      }
+      await navigator.clipboard.writeText(summary);
+      setCopiedSummary(true);
+      setTimeout(() => setCopiedSummary(false), 2500);
     } catch {
-      setError('Erro ao confirmar pagamento.');
-    } finally {
-      setConfirmingSandbox(false);
+      // Clipboard API unavailable
     }
   };
 
-  // Thank You Page (Confirmed)
-  if (confirmedOrder) {
+  // Order Registered & WhatsApp Summary Screen
+  if (submittedOrder) {
     return (
       <section className="max-w-[760px] mx-auto px-6 py-16">
         <div className="rounded-2xl bg-white dark:bg-[#1A1815] border border-[#E5DEC9] dark:border-[#2F2A24] p-8 md:p-12 space-y-6">
           <div className="flex items-center gap-3 text-[#0E3B2C] dark:text-[#D1A654]">
             <CheckCircle2 className="w-7 h-7" />
             <span className="text-xs font-semibold uppercase tracking-widest">
-              Pedido Confirmado
+              Pedido Registrado
             </span>
           </div>
 
           <h1 className="font-serif-display text-3xl md:text-4xl font-semibold text-[#161412] dark:text-[#F6F1E7]">
-            Obrigado, {confirmedOrder.customerName.split(' ')[0]}.
+            Obrigado, {submittedOrder.order.customerName.split(' ')[0]}.
           </h1>
 
           <p className="text-sm text-[#5C5346] dark:text-[#B6AA99] leading-relaxed">
-            Seu pedido <span className="font-mono-num font-medium text-[#161412] dark:text-[#F6F1E7]">#{confirmedOrder.orderNumber}</span> foi confirmado via InfinitePay e já entrou em preparação artesanal no nosso ateliê.
+            Seu pedido <span className="font-mono-num font-medium text-[#161412] dark:text-[#F6F1E7]">#{submittedOrder.order.orderNumber}</span> foi registrado na Jack Cosméticos (Serra Talhada - PE) e encaminhado para atendimento via WhatsApp.
           </p>
 
+          <div className="p-4 sm:p-5 rounded-xl bg-[#25D366]/10 border border-[#25D366]/35 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-sm font-semibold text-[#161412] dark:text-[#F6F1E7]">
+                <MessageCircle className="w-4 h-4 text-[#25D366]" />
+                <span>Resumo do Pedido para o WhatsApp da Loja</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleCopySummary(submittedOrder.waSummary)}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border border-[#E5DEC9] dark:border-[#2F2A24] bg-white dark:bg-[#11100E] hover:border-[#0E3B2C] cursor-pointer"
+              >
+                {copiedSummary ? <Check className="w-3.5 h-3.5 text-[#0E3B2C]" /> : <Copy className="w-3.5 h-3.5" />}
+                <span>{copiedSummary ? 'Copiado!' : 'Copiar Resumo'}</span>
+              </button>
+            </div>
+            <pre className="text-xs whitespace-pre-wrap font-sans text-[#161412]/85 dark:text-[#F6F1E7]/85 bg-white/80 dark:bg-[#11100E]/70 p-3.5 rounded-lg border border-[#E5DEC9]/70 dark:border-[#2F2A24] max-h-60 overflow-y-auto">
+              {submittedOrder.waSummary}
+            </pre>
+            <a
+              href={submittedOrder.waUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-6 py-3 rounded-full text-sm font-medium bg-[#25D366] text-white hover:brightness-95 transition"
+            >
+              <MessageCircle className="w-4 h-4" />
+              <span>Enviar Pedido no WhatsApp (wa.me)</span>
+            </a>
+          </div>
+
           <div className="border-y border-[#E5DEC9] dark:border-[#2F2A24] py-5 space-y-3">
-            {confirmedOrder.items.map((item) => (
+            {submittedOrder.order.items.map((item) => (
               <div key={item.id} className="flex items-center justify-between text-sm">
                 <span>
                   {item.quantity}x {item.productName} ({item.volume})
@@ -310,9 +379,9 @@ export function CheckoutView({
               </div>
             ))}
             <div className="pt-3 border-t border-[#E5DEC9]/70 dark:border-[#2F2A24] flex items-center justify-between font-medium">
-              <span>Total Pago</span>
+              <span>Total do Pedido</span>
               <span className="font-mono-num text-lg text-[#0E3B2C] dark:text-[#D1A654]">
-                {formatBRL(confirmedOrder.total)}
+                {formatBRL(submittedOrder.order.total)}
               </span>
             </div>
           </div>
@@ -322,95 +391,8 @@ export function CheckoutView({
             onClick={onBack}
             className="px-7 py-3 rounded-full text-sm font-medium bg-[#0E3B2C] text-[#FAF8F4] hover:bg-[#0B2E22] transition-colors cursor-pointer"
           >
-            Voltar à Boutique
+            Voltar à Loja
           </button>
-        </div>
-      </section>
-    );
-  }
-
-  // InfinitePay Payment Link / Sandbox Screen
-  if (paymentSession) {
-    return (
-      <section className="max-w-[720px] mx-auto px-6 py-16">
-        <div className="rounded-2xl bg-white dark:bg-[#1A1815] border border-[#E5DEC9] dark:border-[#2F2A24] p-8 md:p-10 space-y-6">
-          <div className="flex items-center justify-between border-b border-[#E5DEC9] dark:border-[#2F2A24] pb-4">
-            <div>
-              <p className="text-xs uppercase tracking-wider text-[#B88A3B]">
-                InfinitePay Checkout
-              </p>
-              <h2 className="font-serif-display text-2xl font-semibold text-[#161412] dark:text-[#F6F1E7]">
-                Pedido #{paymentSession.order.orderNumber}
-              </h2>
-            </div>
-            <span className="font-mono-num text-xl font-medium text-[#0E3B2C] dark:text-[#D1A654]">
-              {formatBRL(paymentSession.order.total)}
-            </span>
-          </div>
-
-          {paymentSession.mode === 'live' && paymentSession.checkoutUrl ? (
-            <div className="space-y-4">
-              <p className="text-sm text-[#5C5346] dark:text-[#B6AA99]">
-                Seu link oficial InfinitePay foi gerado com segurança para pagamento via Pix taxa zero ou cartão em até 12x.
-              </p>
-              <a
-                href={paymentSession.checkoutUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full text-sm font-medium bg-[#0E3B2C] text-[#FAF8F4] hover:bg-[#0B2E22]"
-              >
-                <span>Abrir Pagamento InfinitePay</span>
-                <ExternalLink className="w-4 h-4" />
-              </a>
-            </div>
-          ) : (
-            <div className="space-y-5">
-              <div className="p-4 rounded-xl bg-[#F2ECE1]/70 dark:bg-[#221F1B] border border-[#E5DEC9] dark:border-[#2F2A24] text-sm space-y-2">
-                <div className="font-medium text-[#161412] dark:text-[#F6F1E7]">
-                  Modo Demonstração InfinitePay (Pix Taxa Zero / 12x)
-                </div>
-                <p className="text-xs text-[#5C5346] dark:text-[#B6AA99] leading-relaxed">
-                  Para gerar links reais da InfinitePay em produção, informe sua InfiniteTag em <span className="font-medium">Admin → Configurações</span> ou na variável <span className="font-mono-num">INFINITEPAY_HANDLE</span>. Abaixo você pode simular a confirmação do webhook.
-                </p>
-              </div>
-
-              <div className="p-4 rounded-xl border border-[#E5DEC9] dark:border-[#2F2A24] space-y-2">
-                <div className="text-xs text-[#5C5346] dark:text-[#B6AA99]">
-                  NSU do Pedido: <span className="font-mono-num">{paymentSession.order.infinitePayNsu}</span>
-                </div>
-                <div className="text-xs text-[#5C5346] dark:text-[#B6AA99]">
-                  Modalidade selecionada:{' '}
-                  <span className="font-medium text-[#161412] dark:text-[#F6F1E7]">
-                    {paymentSession.order.paymentMethod === 'infinitepay_pix'
-                      ? 'Pix Taxa Zero (Aprovação Imediata)'
-                      : `Cartão de Crédito (${formatInstallment(paymentSession.order.total)})`}
-                  </span>
-                </div>
-              </div>
-
-              {error && <p className="text-xs text-red-700">{error}</p>}
-
-              <div className="flex flex-wrap gap-3">
-                <button
-                  type="button"
-                  disabled={confirmingSandbox}
-                  onClick={handleConfirmSandbox}
-                  className="px-7 py-3 rounded-full text-sm font-medium bg-[#0E3B2C] text-[#FAF8F4] hover:bg-[#0B2E22] transition-colors cursor-pointer"
-                >
-                  {confirmingSandbox
-                    ? 'Confirmando via Webhook...'
-                    : 'Confirmar Pagamento e Finalizar'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPaymentSession(null)}
-                  className="px-6 py-3 rounded-full text-sm border border-[#E5DEC9] dark:border-[#2F2A24] text-[#5C5346] dark:text-[#B6AA99] cursor-pointer"
-                >
-                  Editar Dados
-                </button>
-              </div>
-            </div>
-          )}
         </div>
       </section>
     );
@@ -466,7 +448,7 @@ export function CheckoutView({
                 <input
                   type="tel"
                   required
-                  placeholder="(71) 99999-9999"
+                  placeholder="(87) 99999-9999"
                   value={deliveryDraft.customerPhone}
                   onChange={(e) => updateField('customerPhone', formatPhoneBR(e.target.value))}
                   className="w-full px-3.5 py-2.5 rounded-xl text-sm font-mono-num bg-[#FAF8F4] dark:bg-[#11100E] border border-[#E5DEC9] dark:border-[#2F2A24] focus:outline-none focus:border-[#0E3B2C]"
@@ -582,7 +564,7 @@ export function CheckoutView({
                   type="text"
                   required
                   maxLength={2}
-                  placeholder="BA"
+                  placeholder="PE"
                   value={deliveryDraft.shippingState}
                   onChange={(e) => updateField('shippingState', e.target.value.toUpperCase())}
                   className="w-full px-3.5 py-2.5 rounded-xl text-sm uppercase bg-[#FAF8F4] dark:bg-[#11100E] border border-[#E5DEC9] dark:border-[#2F2A24] focus:outline-none focus:border-[#0E3B2C]"
@@ -654,32 +636,32 @@ export function CheckoutView({
 
           <div className="rounded-2xl bg-white dark:bg-[#1A1815] border border-[#E5DEC9] dark:border-[#2F2A24] p-6 md:p-8 space-y-5">
             <h2 className="font-serif-display text-2xl font-semibold text-[#161412] dark:text-[#F6F1E7]">
-              3. Pagamento InfinitePay
+              3. Forma de Pagamento
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <button
                 type="button"
-                onClick={() => setPaymentMethod('infinitepay_pix')}
+                onClick={() => setPaymentMethod('pix')}
                 className={`p-4 rounded-xl text-left border flex items-start gap-3 cursor-pointer ${
-                  paymentMethod === 'infinitepay_pix'
+                  paymentMethod === 'pix'
                     ? 'border-[#0E3B2C] bg-[#0E3B2C]/5 dark:border-[#D1A654]'
                     : 'border-[#E5DEC9] dark:border-[#2F2A24]'
                 }`}
               >
                 <QrCode className="w-5 h-5 text-[#0E3B2C] dark:text-[#D1A654] shrink-0 mt-0.5" />
                 <div>
-                  <div className="text-sm font-medium">Pix Taxa Zero</div>
+                  <div className="text-sm font-medium">Pix</div>
                   <div className="text-xs text-[#5C5346] dark:text-[#B6AA99]">
-                    Aprovação instantânea via InfinitePay
+                    Aprovação instantânea via WhatsApp
                   </div>
                 </div>
               </button>
 
               <button
                 type="button"
-                onClick={() => setPaymentMethod('infinitepay_card')}
+                onClick={() => setPaymentMethod('card')}
                 className={`p-4 rounded-xl text-left border flex items-start gap-3 cursor-pointer ${
-                  paymentMethod === 'infinitepay_card'
+                  paymentMethod === 'card'
                     ? 'border-[#0E3B2C] bg-[#0E3B2C]/5 dark:border-[#D1A654]'
                     : 'border-[#E5DEC9] dark:border-[#2F2A24]'
                 }`}
@@ -689,6 +671,24 @@ export function CheckoutView({
                   <div className="text-sm font-medium">Cartão até 12x</div>
                   <div className="text-xs text-[#5C5346] dark:text-[#B6AA99] font-mono-num">
                     {formatInstallment(total)}
+                  </div>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setPaymentMethod('cash')}
+                className={`p-4 rounded-xl text-left border flex items-start gap-3 cursor-pointer ${
+                  paymentMethod === 'cash'
+                    ? 'border-[#0E3B2C] bg-[#0E3B2C]/5 dark:border-[#D1A654]'
+                    : 'border-[#E5DEC9] dark:border-[#2F2A24]'
+                }`}
+              >
+                <Banknote className="w-5 h-5 text-[#0E3B2C] dark:text-[#D1A654] shrink-0 mt-0.5" />
+                <div>
+                  <div className="text-sm font-medium">Dinheiro</div>
+                  <div className="text-xs text-[#5C5346] dark:text-[#B6AA99]">
+                    Na entrega ou retirada local
                   </div>
                 </div>
               </button>
@@ -702,8 +702,12 @@ export function CheckoutView({
               className="w-full py-4 px-6 rounded-full text-sm font-medium bg-[#0E3B2C] text-[#FAF8F4] hover:bg-[#0B2E22] transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer shadow-sm"
             >
               <ShieldCheck className="w-4 h-4" />
-              <span>{submitting ? 'Gerando Checkout InfinitePay...' : `Ir para Pagamento (${formatBRL(total)})`}</span>
+              <span>{submitting ? 'Finalizando e Preparando WhatsApp...' : `Finalizar Pagamento (${formatBRL(total)})`}</span>
             </button>
+
+            <p className="text-[11px] text-center text-[#5C5346] dark:text-[#B6AA99]">
+              Ao clicar em Finalizar Pagamento, o resumo completo do seu pedido será enviado via WhatsApp (<span className="font-mono-num">wa.me</span>) para a loja.
+            </p>
           </div>
         </form>
 
@@ -748,7 +752,7 @@ export function CheckoutView({
                 type="text"
                 value={couponInput}
                 onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
-                placeholder="Ex: BELLE10"
+                placeholder="Ex: JACK10"
                 className="flex-1 px-4 py-2 rounded-full text-sm bg-[#FAF8F4] dark:bg-[#11100E] border border-[#E5DEC9] dark:border-[#2F2A24] font-mono-num uppercase focus:outline-none focus:border-[#0E3B2C]"
               />
               <button

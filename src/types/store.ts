@@ -1,8 +1,9 @@
 export type FragranceLine = 'Feminina' | 'Masculina' | 'Unissex';
 
 export type PaymentMethod =
-  | 'infinitepay_pix'
-  | 'infinitepay_card'
+  | 'pix'
+  | 'card'
+  | 'cash'
   | 'pdv_cash'
   | 'pdv_pix'
   | 'pdv_card';
@@ -88,9 +89,6 @@ export interface Order {
   paymentMethod: PaymentMethod;
   paymentStatus: PaymentStatus;
   orderStatus: OrderStatus;
-  infinitePayUrl?: string;
-  infinitePayNsu?: string;
-  checkoutMode?: 'live' | 'sandbox';
   items: OrderItem[];
   itemCount: number;
   createdAt: string;
@@ -126,7 +124,6 @@ export interface SiteSettings {
   accentColor: string;
   freeShippingThreshold: number;
   flatShippingFee: number;
-  infinitePayHandle: string;
   seoTitle: string;
   seoDescription: string;
   updatedAt: string;
@@ -175,7 +172,7 @@ export interface DeliveryDraft {
 }
 
 export interface CorreiosOption {
-  code: 'LOCAL' | 'PAC' | 'SEDEX';
+  code: 'LOCAL' | 'PICKUP' | 'PAC' | 'SEDEX';
   service: string;
   carrier: string;
   price: number;

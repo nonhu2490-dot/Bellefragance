@@ -10,12 +10,8 @@ interface CommandSearchModalProps {
   onSelectProduct: (product: Product) => void;
 }
 
-const POPULAR_INSPIRATIONS = ['Good Girl', 'Lily', 'Althair', 'Erba Pura', 'Yara', 'Le Male'];
+const POPULAR_TERMS = ['Natura', 'O Boticário', 'Eudora', 'Tododia 400ml', 'Lily', 'Malbec'];
 
-/**
- * Origin UI & shadcn-inspired accessible Command Search Palette (Ctrl+K / Cmd+K)
- * matching both Belle Fragrances titles and original international inspirations.
- */
 export function CommandSearchModal({
   isOpen,
   products,
@@ -84,7 +80,7 @@ export function CommandSearchModal({
       className="fixed inset-0 z-50 bg-[#161412]/70 backdrop-blur-sm flex items-start justify-center p-4 pt-16 md:pt-24"
       role="dialog"
       aria-modal="true"
-      aria-label="Busca rápida por inspiração olfativa"
+      aria-label="Busca rápida no catálogo"
     >
       <div className="w-full max-w-2xl rounded-2xl bg-[#FAF8F4] dark:bg-[#11100E] border border-[#E5DEC9] dark:border-[#2F2A24] shadow-2xl overflow-hidden">
         <div className="flex items-center gap-3 px-5 py-4 border-b border-[#E5DEC9] dark:border-[#2F2A24] bg-white dark:bg-[#1A1815]">
@@ -97,7 +93,7 @@ export function CommandSearchModal({
               setQuery(e.target.value);
               setActiveIndex(0);
             }}
-            placeholder="Digite um perfume original (ex: Good Girl, Lily, Althair) ou nota..."
+            placeholder="Busque por marca ou produto (ex: Natura, Eudora, Lily, Malbec)..."
             className="flex-1 bg-transparent text-sm text-[#161412] dark:text-[#F6F1E7] placeholder:text-[#5C5346]/70 focus:outline-none"
           />
           <button
@@ -112,7 +108,7 @@ export function CommandSearchModal({
 
         <div className="px-5 py-2.5 bg-[#F2ECE1]/60 dark:bg-[#1A1815]/60 border-b border-[#E5DEC9] dark:border-[#2F2A24] flex flex-wrap items-center gap-3 text-xs">
           <span className="text-[#5C5346] dark:text-[#B6AA99]">Buscas populares:</span>
-          {POPULAR_INSPIRATIONS.map((term) => (
+          {POPULAR_TERMS.map((term) => (
             <button
               key={term}
               type="button"
@@ -130,7 +126,7 @@ export function CommandSearchModal({
         <div className="max-h-[380px] overflow-y-auto divide-y divide-[#E5DEC9]/60 dark:divide-[#2F2A24]">
           {results.length === 0 ? (
             <div className="py-12 text-center text-sm text-[#5C5346] dark:text-[#B6AA99]">
-              Nenhuma fragrância correspondente para “{query}”.
+              Nenhum produto encontrado para “{query}”.
             </div>
           ) : (
             results.map((product, idx) => (
@@ -165,7 +161,7 @@ export function CommandSearchModal({
                       </span>
                     </div>
                     <div className="text-xs text-[#5C5346] dark:text-[#B6AA99] truncate">
-                      Inspiração: {product.inspiration} · {product.olfactoryFamily}
+                      {product.inspiration} · {product.olfactoryFamily}
                     </div>
                   </div>
                 </div>

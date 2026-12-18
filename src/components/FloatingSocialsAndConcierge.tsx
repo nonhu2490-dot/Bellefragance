@@ -38,9 +38,9 @@ function OfficialInstagramIcon({ className = 'w-6 h-6' }: { className?: string }
 }
 
 const QUICK_PROMPTS = [
-  'Indicação Feminina',
-  'Indicação Masculina',
-  'Fixação e Volume',
+  'Natura & Tododia',
+  'O Boticário & Eudora',
+  'Entrega Serra Talhada',
   'Frete e Pix 12x',
 ];
 
@@ -55,7 +55,7 @@ export function FloatingSocialsAndConcierge({
     {
       id: 'welcome',
       sender: 'assistant',
-      text: 'Olá! Sou a Camila, consultora olfativa da Belle Fragrances. Posso indicar uma fragrância pela sua inspiração favorita ou encaminhar você para nosso WhatsApp e Instagram.',
+      text: 'Olá! Sou a Vitória, consultora da Jack Cosméticos. Posso indicar perfumes e cosméticos Natura, Eudora e O Boticário ou encaminhar você para nosso WhatsApp e Instagram.',
       showSocialLinks: true,
     },
   ]);
@@ -80,65 +80,63 @@ export function FloatingSocialsAndConcierge({
   const buildReply = (rawText: string): ChatMessage => {
     const q = rawText.trim().toLowerCase();
 
-    // 1. Try direct match against catalog products or international inspirations
     const matched = products.find(
       (p) =>
         p.active &&
         (p.name.toLowerCase().includes(q) ||
           p.inspiration.toLowerCase().includes(q) ||
-          q.includes(p.name.toLowerCase()) ||
-          q.includes(p.inspiration.toLowerCase())),
+          q.includes(p.name.toLowerCase())),
     );
     if (matched) {
       return {
         id: `a-${Date.now()}`,
         sender: 'assistant',
-        text: `Temos o ${matched.name} (50ml Parfum, ${formatBRL(matched.price)}), inspirado em ${matched.inspiration}. ${matched.description} Quer ver a pirâmide completa ou tirar dúvidas no WhatsApp?`,
+        text: `Temos ${matched.name} (${matched.inspiration} · ${matched.volume}, ${formatBRL(matched.price)}). ${matched.description} Quer ver os detalhes completos ou pedir pelo WhatsApp?`,
         productMatch: matched,
         showSocialLinks: true,
       };
     }
 
-    if (q.includes('feminin') || q.includes('doce') || q.includes('floral') || q.includes('mulher')) {
+    if (q.includes('natura') || q.includes('tododia') || q.includes('hidrat')) {
       const suggestion =
-        products.find((p) => p.name === 'Good Belle') ||
-        products.find((p) => p.line === 'Feminina' && p.active);
+        products.find((p) => p.id === 'natura-tododia-400ml') ||
+        products.find((p) => p.inspiration.toLowerCase().includes('natura') && p.active);
       return {
         id: `a-${Date.now()}`,
         sender: 'assistant',
-        text: 'Na Linha Feminina, nossas assinaturas mais amadas são Good Belle (Good Girl), Lilly Belle (Lily), Liberté (Libre) e YOLLI (Yara). Para consultoria personalizada, chame nossa equipe no WhatsApp!',
+        text: 'Da Natura, temos Essencial Exclusivo Floral, Una Artisan, Luna Radiante, Kaiak Urbe, Natura Homem Essence e os hidratantes Tododia 400ml. Peça o seu produto pelo WhatsApp ou direto aqui na loja!',
         productMatch: suggestion,
         showSocialLinks: true,
       };
     }
 
-    if (q.includes('masculin') || q.includes('homem') || q.includes('amadeir')) {
+    if (q.includes('boticario') || q.includes('eudora') || q.includes('feminin') || q.includes('masculin')) {
       const suggestion =
-        products.find((p) => p.name === 'Lancelot') ||
-        products.find((p) => p.line === 'Masculina' && p.active);
+        products.find((p) => p.id === 'boticario-lily-eau-de-parfum') ||
+        products.find((p) => p.active);
       return {
         id: `a-${Date.now()}`,
         sender: 'assistant',
-        text: 'Na Linha Masculina, destaque absoluto para Lancelot (Althair), Asaad (Asad), My Name (Myslf) e Silver Man (Silver Scent). Todos em concentração Parfum de alta projeção!',
+        text: 'De O Boticário e Eudora, destacamos Lily, Floratta Red, Coffee Woman Seduction, Malbec, The Blend Bourbon, La Victorie Intense e kits mimosos para presente!',
         productMatch: suggestion,
         showSocialLinks: true,
       };
     }
 
-    if (q.includes('fix') || q.includes('dura') || q.includes('ml') || q.includes('concentra') || q.includes('volume')) {
+    if (q.includes('serra') || q.includes('retir') || q.includes('local') || q.includes('entreg')) {
       return {
         id: `a-${Date.now()}`,
         sender: 'assistant',
-        text: 'Todos os frascos têm 50ml em concentração Parfum artesanal (28% de essência), garantindo fixação média de 10 a 14 horas na pele. Acompanhe os bastidores no nosso Instagram!',
+        text: 'Realizamos entregas rápidas e retiradas combinadas em Serra Talhada - PE, além de envios via Correios PAC e SEDEX para todo o Brasil! Informe seu CEP na sacola para calcular na hora.',
         showSocialLinks: true,
       };
     }
 
-    if (q.includes('frete') || q.includes('entreg') || q.includes('pix') || q.includes('pag') || q.includes('parcel')) {
+    if (q.includes('frete') || q.includes('pix') || q.includes('pag') || q.includes('parcel')) {
       return {
         id: `a-${Date.now()}`,
         sender: 'assistant',
-        text: `Oferecemos Frete Grátis para todo o Brasil acima de R$ ${settings.freeShippingThreshold.toFixed(0)} e pagamento seguro via InfinitePay (Pix taxa zero ou até 12x no cartão).`,
+        text: `Temos Frete Grátis acima de R$ ${settings.freeShippingThreshold.toFixed(0)} no envio econômico/local e pagamento facilitado via Pix, cartão em até 12x ou envio direto pelo WhatsApp.`,
         showSocialLinks: true,
       };
     }
@@ -146,7 +144,7 @@ export function FloatingSocialsAndConcierge({
     return {
       id: `a-${Date.now()}`,
       sender: 'assistant',
-      text: 'Adoraria ajudar com essa escolha! Para atendimento imediato e recomendações sob medida, fale comigo diretamente no WhatsApp (71 98185-6303) ou visite nosso Instagram @fragrancesbelle.',
+      text: 'Adoraria ajudar com essa escolha! Fale com nossa equipe pelo WhatsApp Oficial ou acompanhe as novidades da Jack Cosméticos no Instagram.',
       showSocialLinks: true,
     };
   };
@@ -172,12 +170,12 @@ export function FloatingSocialsAndConcierge({
 
   return (
     <>
-      {/* LEFT SIDE: Humanized Virtual Assistant (Discreet, non-blocking) */}
+      {/* LEFT SIDE: Humanized Virtual Assistant */}
       <div className="fixed bottom-4 left-4 sm:bottom-5 sm:left-5 z-40 flex flex-col items-start gap-3">
         {open && (
           <div
             role="dialog"
-            aria-label="Atendimento Virtual Camila Moraes — Belle Fragrances"
+            aria-label="Atendimento Virtual Vitória Franco — Jack Cosméticos"
             className="w-[335px] max-w-[calc(100vw-2rem)] rounded-2xl bg-[#FAF8F4] dark:bg-[#1A1815] border border-[#E5DEC9] dark:border-[#2F2A24] shadow-2xl overflow-hidden flex flex-col"
           >
             {/* Header */}
@@ -185,16 +183,16 @@ export function FloatingSocialsAndConcierge({
               <div className="flex items-center gap-3 min-w-0">
                 <img
                   src={CONCIERGE_AVATAR}
-                  alt="Camila Moraes — Consultora Olfativa Belle Fragrances"
+                  alt="Vitória Franco — Consultora Jack Cosméticos"
                   referrerPolicy="no-referrer"
                   className="w-10 h-10 rounded-full object-cover border border-[#E3BC73] shrink-0"
                 />
                 <div className="min-w-0">
                   <div className="font-serif-display text-base font-semibold leading-tight truncate">
-                    Camila Moraes
+                    Vitória Franco
                   </div>
                   <div className="text-[11px] text-[#E3BC73] truncate">
-                    Consultora Olfativa · Belle
+                    Jack Cosméticos
                   </div>
                 </div>
               </div>
@@ -270,7 +268,7 @@ export function FloatingSocialsAndConcierge({
               ))}
             </div>
 
-            {/* Quick Suggestion Chips (wrapped cleanly, zero horizontal scroll) */}
+            {/* Quick Suggestion Chips */}
             <div className="px-3.5 pb-2.5 flex flex-wrap items-center gap-1.5">
               {QUICK_PROMPTS.map((prompt) => (
                 <button
@@ -293,12 +291,12 @@ export function FloatingSocialsAndConcierge({
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Digite sua dúvida ou inspiração..."
+                placeholder="Pergunte sobre Natura, Eudora ou O Boticário..."
                 className="flex-1 min-w-0 px-3.5 py-2 rounded-full text-xs bg-[#FAF8F4] dark:bg-[#1A1815] border border-[#E5DEC9] dark:border-[#2F2A24] focus:outline-none focus:border-[#0E3B2C]"
               />
               <button
                 type="submit"
-                aria-label="Enviar pergunta para Camila"
+                aria-label="Enviar pergunta para Vitória"
                 className="p-2 rounded-full bg-[#0E3B2C] text-[#FAF8F4] hover:bg-[#0B2E22] transition-colors shrink-0 cursor-pointer"
               >
                 <Send className="w-3.5 h-3.5" />
@@ -311,18 +309,18 @@ export function FloatingSocialsAndConcierge({
         <button
           type="button"
           onClick={() => setOpen((prev) => !prev)}
-          aria-label="Abrir assistente virtual Camila Moraes"
+          aria-label="Abrir assistente virtual Vitória Franco"
           className="group flex items-center gap-2.5 p-1.5 sm:pr-4 rounded-full bg-white/95 dark:bg-[#1A1815]/95 border border-[#E5DEC9] dark:border-[#2F2A24] hover:border-[#B88A3B] shadow-lg transition-transform duration-200 hover:-translate-y-0.5 cursor-pointer"
         >
           <img
             src={CONCIERGE_AVATAR}
-            alt="Camila Moraes — Consultora Belle Fragrances"
+            alt="Vitória Franco — Jack Cosméticos"
             referrerPolicy="no-referrer"
             className="w-10 h-10 rounded-full object-cover border border-[#B88A3B]"
           />
           <div className="hidden sm:block text-left pr-1">
             <div className="text-xs font-semibold text-[#161412] dark:text-[#F6F1E7] leading-tight">
-              Camila Moraes
+              Vitória Franco
             </div>
             <div className="text-[10px] text-[#B88A3B] leading-tight">
               Consultora Online
@@ -337,8 +335,8 @@ export function FloatingSocialsAndConcierge({
           href={instagramUrl}
           target="_blank"
           rel="noreferrer"
-          aria-label={`Instagram oficial ${settings.instagramHandle}`}
-          title={`Instagram ${settings.instagramHandle}`}
+          aria-label="Instagram oficial Jack Cosméticos"
+          title="Instagram Jack Cosméticos"
           className="w-12 h-12 rounded-full bg-gradient-to-tr from-[#F58529] via-[#DD2A7B] to-[#8134AF] text-white shadow-lg flex items-center justify-center hover:scale-105 transition-transform"
         >
           <OfficialInstagramIcon className="w-5 h-5" />
@@ -348,8 +346,8 @@ export function FloatingSocialsAndConcierge({
           href={whatsappUrl}
           target="_blank"
           rel="noreferrer"
-          aria-label="WhatsApp oficial Belle Fragrances"
-          title="Falar no WhatsApp (71 98185-6303)"
+          aria-label="WhatsApp oficial Jack Cosméticos"
+          title="Peça o seu produto pelo WhatsApp"
           className="w-12 h-12 rounded-full bg-[#25D366] text-white shadow-lg flex items-center justify-center hover:scale-105 transition-transform"
         >
           <OfficialWhatsAppIcon className="w-6 h-6" />

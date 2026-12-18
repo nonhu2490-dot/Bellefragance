@@ -34,8 +34,8 @@ export function formatPhoneBR(raw: string): string {
 }
 
 export type CorreiosZone =
-  | 'salvador_rms'
-  | 'ba_interior'
+  | 'serra_talhada_local'
+  | 'pe_interior_recife'
   | 'ne_proximo'
   | 'ne_distante'
   | 'sudeste'
@@ -49,7 +49,7 @@ export interface CepRegionInfo {
   defaultCity: string;
   zone: CorreiosZone;
   isCapitalArea: boolean;
-  isLocalSalvador: boolean;
+  isLocalSerraTalhada: boolean;
 }
 
 export function lookupCepRegionLocal(rawCep: string): CepRegionInfo | null {
@@ -60,17 +60,18 @@ export function lookupCepRegionLocal(rawCep: string): CepRegionInfo | null {
   if (!Number.isFinite(prefix5) || prefix5 < 1000) return null;
 
   // Official Correios 5-digit CEP allocation ranges across all 27 Brazilian states
+  // Origin matrix: Serra Talhada - PE (56900-000 to 56919-999)
   if (prefix5 >= 1000 && prefix5 <= 9999) {
-    return { valid: true, state: 'SP', defaultCity: 'São Paulo', zone: 'sudeste', isCapitalArea: true, isLocalSalvador: false };
+    return { valid: true, state: 'SP', defaultCity: 'São Paulo', zone: 'sudeste', isCapitalArea: true, isLocalSerraTalhada: false };
   }
   if (prefix5 >= 10000 && prefix5 <= 19999) {
-    return { valid: true, state: 'SP', defaultCity: 'Interior de São Paulo', zone: 'sudeste', isCapitalArea: false, isLocalSalvador: false };
+    return { valid: true, state: 'SP', defaultCity: 'Interior de São Paulo', zone: 'sudeste', isCapitalArea: false, isLocalSerraTalhada: false };
   }
   if (prefix5 >= 20000 && prefix5 <= 23999) {
-    return { valid: true, state: 'RJ', defaultCity: 'Rio de Janeiro', zone: 'sudeste', isCapitalArea: true, isLocalSalvador: false };
+    return { valid: true, state: 'RJ', defaultCity: 'Rio de Janeiro', zone: 'sudeste', isCapitalArea: true, isLocalSerraTalhada: false };
   }
   if (prefix5 >= 24000 && prefix5 <= 28999) {
-    return { valid: true, state: 'RJ', defaultCity: 'Rio de Janeiro (Interior)', zone: 'sudeste', isCapitalArea: false, isLocalSalvador: false };
+    return { valid: true, state: 'RJ', defaultCity: 'Rio de Janeiro (Interior)', zone: 'sudeste', isCapitalArea: false, isLocalSerraTalhada: false };
   }
   if (prefix5 >= 29000 && prefix5 <= 29999) {
     return {
@@ -79,20 +80,20 @@ export function lookupCepRegionLocal(rawCep: string): CepRegionInfo | null {
       defaultCity: prefix5 <= 29199 ? 'Vitória' : 'Espírito Santo',
       zone: 'sudeste',
       isCapitalArea: prefix5 <= 29199,
-      isLocalSalvador: false,
+      isLocalSerraTalhada: false,
     };
   }
   if (prefix5 >= 30000 && prefix5 <= 34999) {
-    return { valid: true, state: 'MG', defaultCity: 'Belo Horizonte', zone: 'sudeste', isCapitalArea: true, isLocalSalvador: false };
+    return { valid: true, state: 'MG', defaultCity: 'Belo Horizonte', zone: 'sudeste', isCapitalArea: true, isLocalSerraTalhada: false };
   }
   if (prefix5 >= 35000 && prefix5 <= 39999) {
-    return { valid: true, state: 'MG', defaultCity: 'Minas Gerais', zone: 'sudeste', isCapitalArea: false, isLocalSalvador: false };
+    return { valid: true, state: 'MG', defaultCity: 'Minas Gerais', zone: 'sudeste', isCapitalArea: false, isLocalSerraTalhada: false };
   }
   if (prefix5 >= 40000 && prefix5 <= 42999) {
-    return { valid: true, state: 'BA', defaultCity: 'Salvador', zone: 'salvador_rms', isCapitalArea: true, isLocalSalvador: true };
+    return { valid: true, state: 'BA', defaultCity: 'Salvador', zone: 'ne_proximo', isCapitalArea: true, isLocalSerraTalhada: false };
   }
   if (prefix5 >= 43000 && prefix5 <= 48999) {
-    return { valid: true, state: 'BA', defaultCity: 'Bahia', zone: 'ba_interior', isCapitalArea: false, isLocalSalvador: false };
+    return { valid: true, state: 'BA', defaultCity: 'Bahia', zone: 'ne_proximo', isCapitalArea: false, isLocalSerraTalhada: false };
   }
   if (prefix5 >= 49000 && prefix5 <= 49999) {
     return {
@@ -101,14 +102,17 @@ export function lookupCepRegionLocal(rawCep: string): CepRegionInfo | null {
       defaultCity: prefix5 <= 49099 ? 'Aracaju' : 'Sergipe',
       zone: 'ne_proximo',
       isCapitalArea: prefix5 <= 49099,
-      isLocalSalvador: false,
+      isLocalSerraTalhada: false,
     };
   }
   if (prefix5 >= 50000 && prefix5 <= 54999) {
-    return { valid: true, state: 'PE', defaultCity: 'Recife', zone: 'ne_proximo', isCapitalArea: true, isLocalSalvador: false };
+    return { valid: true, state: 'PE', defaultCity: 'Recife', zone: 'pe_interior_recife', isCapitalArea: true, isLocalSerraTalhada: false };
+  }
+  if (prefix5 >= 56900 && prefix5 <= 56919) {
+    return { valid: true, state: 'PE', defaultCity: 'Serra Talhada', zone: 'serra_talhada_local', isCapitalArea: false, isLocalSerraTalhada: true };
   }
   if (prefix5 >= 55000 && prefix5 <= 56999) {
-    return { valid: true, state: 'PE', defaultCity: 'Pernambuco', zone: 'ne_proximo', isCapitalArea: false, isLocalSalvador: false };
+    return { valid: true, state: 'PE', defaultCity: 'Pernambuco', zone: 'pe_interior_recife', isCapitalArea: false, isLocalSerraTalhada: false };
   }
   if (prefix5 >= 57000 && prefix5 <= 57999) {
     return {
@@ -117,7 +121,7 @@ export function lookupCepRegionLocal(rawCep: string): CepRegionInfo | null {
       defaultCity: prefix5 <= 57099 ? 'Maceió' : 'Alagoas',
       zone: 'ne_proximo',
       isCapitalArea: prefix5 <= 57099,
-      isLocalSalvador: false,
+      isLocalSerraTalhada: false,
     };
   }
   if (prefix5 >= 58000 && prefix5 <= 58999) {
@@ -125,9 +129,9 @@ export function lookupCepRegionLocal(rawCep: string): CepRegionInfo | null {
       valid: true,
       state: 'PB',
       defaultCity: prefix5 <= 58099 ? 'João Pessoa' : 'Paraíba',
-      zone: 'ne_distante',
+      zone: 'ne_proximo',
       isCapitalArea: prefix5 <= 58099,
-      isLocalSalvador: false,
+      isLocalSerraTalhada: false,
     };
   }
   if (prefix5 >= 59000 && prefix5 <= 59999) {
@@ -135,16 +139,16 @@ export function lookupCepRegionLocal(rawCep: string): CepRegionInfo | null {
       valid: true,
       state: 'RN',
       defaultCity: prefix5 <= 59199 ? 'Natal' : 'Rio Grande do Norte',
-      zone: 'ne_distante',
+      zone: 'ne_proximo',
       isCapitalArea: prefix5 <= 59199,
-      isLocalSalvador: false,
+      isLocalSerraTalhada: false,
     };
   }
   if (prefix5 >= 60000 && prefix5 <= 61999) {
-    return { valid: true, state: 'CE', defaultCity: 'Fortaleza', zone: 'ne_distante', isCapitalArea: true, isLocalSalvador: false };
+    return { valid: true, state: 'CE', defaultCity: 'Fortaleza', zone: 'ne_proximo', isCapitalArea: true, isLocalSerraTalhada: false };
   }
   if (prefix5 >= 62000 && prefix5 <= 63999) {
-    return { valid: true, state: 'CE', defaultCity: 'Ceará', zone: 'ne_distante', isCapitalArea: false, isLocalSalvador: false };
+    return { valid: true, state: 'CE', defaultCity: 'Ceará', zone: 'ne_proximo', isCapitalArea: false, isLocalSerraTalhada: false };
   }
   if (prefix5 >= 64000 && prefix5 <= 64999) {
     return {
@@ -153,7 +157,7 @@ export function lookupCepRegionLocal(rawCep: string): CepRegionInfo | null {
       defaultCity: prefix5 <= 64099 ? 'Teresina' : 'Piauí',
       zone: 'ne_distante',
       isCapitalArea: prefix5 <= 64099,
-      isLocalSalvador: false,
+      isLocalSerraTalhada: false,
     };
   }
   if (prefix5 >= 65000 && prefix5 <= 65999) {
@@ -163,7 +167,7 @@ export function lookupCepRegionLocal(rawCep: string): CepRegionInfo | null {
       defaultCity: prefix5 <= 65199 ? 'São Luís' : 'Maranhão',
       zone: 'ne_distante',
       isCapitalArea: prefix5 <= 65199,
-      isLocalSalvador: false,
+      isLocalSerraTalhada: false,
     };
   }
   if (prefix5 >= 66000 && prefix5 <= 68899) {
@@ -173,7 +177,7 @@ export function lookupCepRegionLocal(rawCep: string): CepRegionInfo | null {
       defaultCity: prefix5 <= 67999 ? 'Belém' : 'Pará',
       zone: 'norte',
       isCapitalArea: prefix5 <= 67999,
-      isLocalSalvador: false,
+      isLocalSerraTalhada: false,
     };
   }
   if (prefix5 >= 68900 && prefix5 <= 68999) {
@@ -183,7 +187,7 @@ export function lookupCepRegionLocal(rawCep: string): CepRegionInfo | null {
       defaultCity: prefix5 <= 68919 ? 'Macapá' : 'Amapá',
       zone: 'norte',
       isCapitalArea: prefix5 <= 68919,
-      isLocalSalvador: false,
+      isLocalSerraTalhada: false,
     };
   }
   if (prefix5 >= 69300 && prefix5 <= 69399) {
@@ -193,7 +197,7 @@ export function lookupCepRegionLocal(rawCep: string): CepRegionInfo | null {
       defaultCity: prefix5 <= 69339 ? 'Boa Vista' : 'Roraima',
       zone: 'norte',
       isCapitalArea: prefix5 <= 69339,
-      isLocalSalvador: false,
+      isLocalSerraTalhada: false,
     };
   }
   if (prefix5 >= 69900 && prefix5 <= 69999) {
@@ -203,7 +207,7 @@ export function lookupCepRegionLocal(rawCep: string): CepRegionInfo | null {
       defaultCity: prefix5 <= 69924 ? 'Rio Branco' : 'Acre',
       zone: 'norte',
       isCapitalArea: prefix5 <= 69924,
-      isLocalSalvador: false,
+      isLocalSerraTalhada: false,
     };
   }
   if ((prefix5 >= 69000 && prefix5 <= 69299) || (prefix5 >= 69400 && prefix5 <= 69899)) {
@@ -213,11 +217,11 @@ export function lookupCepRegionLocal(rawCep: string): CepRegionInfo | null {
       defaultCity: prefix5 <= 69099 ? 'Manaus' : 'Amazonas',
       zone: 'norte',
       isCapitalArea: prefix5 <= 69099,
-      isLocalSalvador: false,
+      isLocalSerraTalhada: false,
     };
   }
   if ((prefix5 >= 70000 && prefix5 <= 72799) || (prefix5 >= 73000 && prefix5 <= 73699)) {
-    return { valid: true, state: 'DF', defaultCity: 'Brasília', zone: 'centro_oeste', isCapitalArea: true, isLocalSalvador: false };
+    return { valid: true, state: 'DF', defaultCity: 'Brasília', zone: 'centro_oeste', isCapitalArea: true, isLocalSerraTalhada: false };
   }
   if ((prefix5 >= 72800 && prefix5 <= 72999) || (prefix5 >= 73700 && prefix5 <= 76799)) {
     const isGoiania = prefix5 >= 74000 && prefix5 <= 74999;
@@ -227,7 +231,7 @@ export function lookupCepRegionLocal(rawCep: string): CepRegionInfo | null {
       defaultCity: isGoiania ? 'Goiânia' : 'Goiás',
       zone: 'centro_oeste',
       isCapitalArea: isGoiania,
-      isLocalSalvador: false,
+      isLocalSerraTalhada: false,
     };
   }
   if (prefix5 >= 76800 && prefix5 <= 76999) {
@@ -237,7 +241,7 @@ export function lookupCepRegionLocal(rawCep: string): CepRegionInfo | null {
       defaultCity: prefix5 <= 76839 ? 'Porto Velho' : 'Rondônia',
       zone: 'norte',
       isCapitalArea: prefix5 <= 76839,
-      isLocalSalvador: false,
+      isLocalSerraTalhada: false,
     };
   }
   if (prefix5 >= 77000 && prefix5 <= 77999) {
@@ -247,7 +251,7 @@ export function lookupCepRegionLocal(rawCep: string): CepRegionInfo | null {
       defaultCity: prefix5 <= 77299 ? 'Palmas' : 'Tocantins',
       zone: 'centro_oeste',
       isCapitalArea: prefix5 <= 77299,
-      isLocalSalvador: false,
+      isLocalSerraTalhada: false,
     };
   }
   if (prefix5 >= 78000 && prefix5 <= 78899) {
@@ -257,7 +261,7 @@ export function lookupCepRegionLocal(rawCep: string): CepRegionInfo | null {
       defaultCity: prefix5 <= 78109 ? 'Cuiabá' : 'Mato Grosso',
       zone: 'centro_oeste',
       isCapitalArea: prefix5 <= 78109,
-      isLocalSalvador: false,
+      isLocalSerraTalhada: false,
     };
   }
   if (prefix5 >= 79000 && prefix5 <= 79999) {
@@ -267,14 +271,14 @@ export function lookupCepRegionLocal(rawCep: string): CepRegionInfo | null {
       defaultCity: prefix5 <= 79129 ? 'Campo Grande' : 'Mato Grosso do Sul',
       zone: 'centro_oeste',
       isCapitalArea: prefix5 <= 79129,
-      isLocalSalvador: false,
+      isLocalSerraTalhada: false,
     };
   }
   if (prefix5 >= 80000 && prefix5 <= 83999) {
-    return { valid: true, state: 'PR', defaultCity: 'Curitiba', zone: 'sul', isCapitalArea: true, isLocalSalvador: false };
+    return { valid: true, state: 'PR', defaultCity: 'Curitiba', zone: 'sul', isCapitalArea: true, isLocalSerraTalhada: false };
   }
   if (prefix5 >= 84000 && prefix5 <= 87999) {
-    return { valid: true, state: 'PR', defaultCity: 'Paraná', zone: 'sul', isCapitalArea: false, isLocalSalvador: false };
+    return { valid: true, state: 'PR', defaultCity: 'Paraná', zone: 'sul', isCapitalArea: false, isLocalSerraTalhada: false };
   }
   if (prefix5 >= 88000 && prefix5 <= 89999) {
     return {
@@ -283,14 +287,14 @@ export function lookupCepRegionLocal(rawCep: string): CepRegionInfo | null {
       defaultCity: prefix5 <= 88199 ? 'Florianópolis' : 'Santa Catarina',
       zone: 'sul',
       isCapitalArea: prefix5 <= 88199,
-      isLocalSalvador: false,
+      isLocalSerraTalhada: false,
     };
   }
   if (prefix5 >= 90000 && prefix5 <= 94999) {
-    return { valid: true, state: 'RS', defaultCity: 'Porto Alegre', zone: 'sul', isCapitalArea: true, isLocalSalvador: false };
+    return { valid: true, state: 'RS', defaultCity: 'Porto Alegre', zone: 'sul', isCapitalArea: true, isLocalSerraTalhada: false };
   }
   if (prefix5 >= 95000 && prefix5 <= 99999) {
-    return { valid: true, state: 'RS', defaultCity: 'Rio Grande do Sul', zone: 'sul', isCapitalArea: false, isLocalSalvador: false };
+    return { valid: true, state: 'RS', defaultCity: 'Rio Grande do Sul', zone: 'sul', isCapitalArea: false, isLocalSerraTalhada: false };
   }
 
   return null;
@@ -303,38 +307,39 @@ interface ZoneRates {
   sedexDays: [number, number];
 }
 
+// Tariff table radiating from Serra Talhada - PE (56900-000)
 const ZONE_TABLE: Record<CorreiosZone, { capital: ZoneRates; interior: ZoneRates }> = {
-  salvador_rms: {
-    capital: { pacBase: 16.9, pacDays: [2, 4], sedexBase: 22.9, sedexDays: [1, 2] },
-    interior: { pacBase: 16.9, pacDays: [2, 4], sedexBase: 22.9, sedexDays: [1, 2] },
+  serra_talhada_local: {
+    capital: { pacBase: 14.9, pacDays: [2, 3], sedexBase: 21.9, sedexDays: [1, 2] },
+    interior: { pacBase: 14.9, pacDays: [2, 3], sedexBase: 21.9, sedexDays: [1, 2] },
   },
-  ba_interior: {
-    capital: { pacBase: 21.9, pacDays: [3, 5], sedexBase: 32.9, sedexDays: [2, 3] },
-    interior: { pacBase: 22.9, pacDays: [4, 6], sedexBase: 34.9, sedexDays: [2, 3] },
+  pe_interior_recife: {
+    capital: { pacBase: 19.9, pacDays: [3, 5], sedexBase: 29.9, sedexDays: [1, 3] },
+    interior: { pacBase: 20.9, pacDays: [3, 6], sedexBase: 31.9, sedexDays: [2, 3] },
   },
   ne_proximo: {
-    capital: { pacBase: 23.9, pacDays: [4, 6], sedexBase: 39.9, sedexDays: [2, 3] },
-    interior: { pacBase: 25.9, pacDays: [5, 7], sedexBase: 43.9, sedexDays: [2, 4] },
+    capital: { pacBase: 24.9, pacDays: [4, 7], sedexBase: 41.9, sedexDays: [2, 4] },
+    interior: { pacBase: 26.9, pacDays: [5, 8], sedexBase: 44.9, sedexDays: [2, 4] },
   },
   ne_distante: {
     capital: { pacBase: 27.9, pacDays: [5, 8], sedexBase: 46.9, sedexDays: [2, 4] },
     interior: { pacBase: 29.9, pacDays: [6, 9], sedexBase: 51.9, sedexDays: [3, 5] },
   },
   sudeste: {
-    capital: { pacBase: 27.9, pacDays: [5, 8], sedexBase: 47.9, sedexDays: [2, 4] },
-    interior: { pacBase: 30.9, pacDays: [6, 9], sedexBase: 53.9, sedexDays: [3, 5] },
+    capital: { pacBase: 29.9, pacDays: [6, 9], sedexBase: 52.9, sedexDays: [2, 4] },
+    interior: { pacBase: 32.9, pacDays: [7, 10], sedexBase: 57.9, sedexDays: [3, 5] },
   },
   centro_oeste: {
-    capital: { pacBase: 31.9, pacDays: [6, 9], sedexBase: 54.9, sedexDays: [3, 5] },
-    interior: { pacBase: 34.9, pacDays: [7, 10], sedexBase: 61.9, sedexDays: [3, 6] },
+    capital: { pacBase: 32.9, pacDays: [6, 10], sedexBase: 56.9, sedexDays: [3, 5] },
+    interior: { pacBase: 35.9, pacDays: [7, 11], sedexBase: 62.9, sedexDays: [3, 6] },
   },
   sul: {
-    capital: { pacBase: 33.9, pacDays: [7, 10], sedexBase: 58.9, sedexDays: [3, 5] },
-    interior: { pacBase: 36.9, pacDays: [8, 11], sedexBase: 65.9, sedexDays: [4, 6] },
+    capital: { pacBase: 34.9, pacDays: [7, 11], sedexBase: 59.9, sedexDays: [3, 5] },
+    interior: { pacBase: 37.9, pacDays: [8, 12], sedexBase: 66.9, sedexDays: [4, 6] },
   },
   norte: {
-    capital: { pacBase: 42.9, pacDays: [9, 13], sedexBase: 74.9, sedexDays: [4, 6] },
-    interior: { pacBase: 48.9, pacDays: [11, 15], sedexBase: 84.9, sedexDays: [5, 7] },
+    capital: { pacBase: 41.9, pacDays: [9, 13], sedexBase: 72.9, sedexDays: [4, 6] },
+    interior: { pacBase: 47.9, pacDays: [11, 15], sedexBase: 82.9, sedexDays: [5, 7] },
   },
 };
 
@@ -378,18 +383,30 @@ export function calculateCorreiosOptions({
 
   const options: CorreiosOption[] = [];
 
-  if (region.isLocalSalvador) {
-    const localOriginal = Number((12.9 + extraKgSteps * 2).toFixed(2));
+  if (region.isLocalSerraTalhada) {
+    const localOriginal = Number((8.0 + extraKgSteps * 1.5).toFixed(2));
+    options.push({
+      code: 'PICKUP',
+      service: 'Retirada em Serra Talhada - PE',
+      carrier: 'Jack Cosméticos',
+      price: 0,
+      originalPrice: 0,
+      freeApplied: true,
+      minDays: 0,
+      maxDays: 1,
+      deliveryText: 'Pronto hoje · Retirada combinada',
+      regionLabel,
+    });
     options.push({
       code: 'LOCAL',
-      service: 'Entrega Expressa Salvador',
-      carrier: 'Ateliê Belle Salvador',
+      service: 'Entrega Local Serra Talhada - PE',
+      carrier: 'Jack Cosméticos',
       price: qualifiesFree ? 0 : localOriginal,
       originalPrice: localOriginal,
       freeApplied: qualifiesFree,
-      minDays: 1,
-      maxDays: 2,
-      deliveryText: '1 a 2 dias úteis',
+      minDays: 0,
+      maxDays: 1,
+      deliveryText: 'Mesmo dia ou 1 dia útil',
       regionLabel,
     });
   }
@@ -432,17 +449,25 @@ export function resolveSelectedCorreiosOption(
     const normalized = preferredMethod.trim().toLowerCase();
     const matched = options.find((opt) => opt.service.toLowerCase() === normalized);
     if (matched) return matched;
+    if (normalized.includes('retirada')) {
+      return options.find((o) => o.code === 'PICKUP') ?? options[0];
+    }
+    if (normalized.includes('serra talhada') || normalized.includes('local')) {
+      return options.find((o) => o.code === 'LOCAL') ?? options[0];
+    }
     if (normalized.includes('sedex')) {
       return options.find((o) => o.code === 'SEDEX') ?? options[0];
     }
     if (normalized.includes('pac')) {
       return options.find((o) => o.code === 'PAC') ?? options[0];
     }
-    if (normalized.includes('salvador') || normalized.includes('local')) {
-      return options.find((o) => o.code === 'LOCAL') ?? options[0];
-    }
   }
-  return options.find((o) => o.code === 'LOCAL') ?? options.find((o) => o.code === 'PAC') ?? options[0];
+  return (
+    options.find((o) => o.code === 'LOCAL') ??
+    options.find((o) => o.code === 'PICKUP') ??
+    options.find((o) => o.code === 'PAC') ??
+    options[0]
+  );
 }
 
 export interface CepLookupResult {

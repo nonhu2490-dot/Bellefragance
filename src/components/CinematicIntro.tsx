@@ -66,7 +66,6 @@ const SILK_FRAGMENT_SHADER = `
     vec3 emerald = vec3(0.055, 0.215, 0.160);
     vec3 champagneGold = vec3(0.84, 0.66, 0.34);
 
-    // Soft radial focus behind the open free-floating title
     float distCenter = length(st * vec2(0.75, 1.1));
     float spotlight = exp(-distCenter * distCenter * 1.6);
 
@@ -74,11 +73,9 @@ const SILK_FRAGMENT_SHADER = `
     float caustic = pow(fold, 4.2) * spotlight * (0.45 + 0.55 * q);
     col += champagneGold * caustic * 0.36;
 
-    // Subtle specular sheen drift
     float sheen = smoothstep(0.68, 0.96, q * fold) * spotlight;
     col += vec3(0.96, 0.88, 0.72) * sheen * 0.12;
 
-    // Gentle edge vignette so title stays crystal clear
     float vignette = smoothstep(1.38, 0.25, distCenter);
     col *= mix(0.55, 1.0, vignette);
 
@@ -122,7 +119,7 @@ const MIST_FRAGMENT_SHADER = `
   }
 `;
 
-const BELLE_LETTERS = ['B', 'E', 'L', 'L', 'E'];
+const JACK_LETTERS = ['J', 'A', 'C', 'K'];
 
 export function CinematicIntro({ onComplete }: CinematicIntroProps) {
   const overlayRef = useRef<HTMLDivElement>(null);
@@ -173,7 +170,6 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
     );
   }, []);
 
-  // Lock page scroll while intro curtain is active
   useEffect(() => {
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -182,7 +178,6 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
     };
   }, []);
 
-  // Three.js Volumetric Silk + Golden Fragrance Mist Backdrop
   useEffect(() => {
     const container = webglMountRef.current;
     if (!container) return;
@@ -218,7 +213,6 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
     const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 20);
     camera.position.z = 2.6;
 
-    // 1. Full-bleed Silk Veil Shader Plane
     const silkGeo = new THREE.PlaneGeometry(2, 2);
     const silkUniforms = {
       uTime: { value: 0 },
@@ -236,7 +230,6 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
     silkMesh.renderOrder = 0;
     scene.add(silkMesh);
 
-    // 2. Floating Golden Perfume Mist Particles
     const particleCount = 130;
     const positions = new Float32Array(particleCount * 3);
     const scales = new Float32Array(particleCount);
@@ -361,7 +354,6 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
     };
   }, []);
 
-  // GSAP Editorial Choreography + Auto Curtain Reveal
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const quickTimer = window.setTimeout(() => triggerExit(), 700);
@@ -373,8 +365,8 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
 
       tl.fromTo(
         '.intro-eyebrow',
-        { opacity: 0, y: 14, letterSpacing: '0.52em' },
-        { opacity: 1, y: 0, letterSpacing: '0.36em', duration: 0.9, ease: 'power3.out' },
+        { opacity: 0, y: 14, letterSpacing: '0.48em' },
+        { opacity: 1, y: 0, letterSpacing: '0.32em', duration: 0.9, ease: 'power3.out' },
       )
         .fromTo(
           '.intro-letter',
@@ -383,20 +375,20 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
             yPercent: 0,
             opacity: 1,
             filter: 'blur(0px)',
-            duration: 1.05,
-            stagger: 0.08,
+            duration: 1.0,
+            stagger: 0.045,
             ease: 'power4.out',
           },
           '-=0.55',
         )
         .fromTo(
-          '.intro-fragrances',
-          { opacity: 0, y: 18, letterSpacing: '0.68em' },
+          '.intro-subtitle',
+          { opacity: 0, y: 18, letterSpacing: '0.62em' },
           {
             opacity: 1,
             y: 0,
-            letterSpacing: '0.42em',
-            duration: 1.05,
+            letterSpacing: '0.4em',
+            duration: 0.95,
             ease: 'power3.out',
           },
           '-=0.65',
@@ -404,13 +396,13 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
         .fromTo(
           '.intro-filament',
           { scaleX: 0, opacity: 0 },
-          { scaleX: 1, opacity: 1, duration: 0.8, ease: 'power3.inOut' },
+          { scaleX: 1, opacity: 1, duration: 0.75, ease: 'power3.inOut' },
           '-=0.55',
         )
         .fromTo(
           '.intro-slogan',
           { opacity: 0, y: 10 },
-          { opacity: 1, y: 0, duration: 0.75, ease: 'power2.out' },
+          { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out' },
           '-=0.45',
         );
 
@@ -433,7 +425,6 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
     };
   }, [triggerExit]);
 
-  // Allow keyboard Escape / Enter to reveal immediately
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
@@ -449,39 +440,36 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
       ref={overlayRef}
       style={{ clipPath: 'inset(0% 0% 0% 0%)' }}
       className="fixed inset-0 z-50 bg-[#0D0B0A] text-[#FAF8F4] flex flex-col justify-between overflow-hidden select-none"
-      aria-label="Introdução Belle Fragrances"
+      aria-label="Introdução Jack Cosméticos"
     >
-      {/* Dedicated WebGL Three.js Canvas Mount */}
       <div
         ref={webglMountRef}
         aria-hidden="true"
         className="absolute inset-0 z-0 pointer-events-none"
       />
 
-      {/* Top Subtle Maison Coordinate */}
       <div className="relative z-10 max-w-[1280px] w-full mx-auto px-6 pt-8 flex items-center justify-between text-[10px] sm:text-[11px] uppercase tracking-[0.28em] text-[#E5DEC9]/65">
-        <span>Maison de Haute Parfumerie</span>
-        <span className="font-mono-num hidden sm:inline">Salvador · Brasil</span>
+        <span>Perfumes & Cosméticos</span>
+        <span className="font-mono-num hidden sm:inline">Serra Talhada · Pernambuco</span>
       </div>
 
-      {/* Center Stage: Open, Unframed, Monumental Typography (Zero boxes, circles, or borders) */}
+      {/* Center Stage: Open, Unframed, Monumental Typography (Zero circles, squares, or boxes) */}
       <div
         ref={contentRef}
         className="relative z-10 w-full px-4 sm:px-8 flex flex-col items-center justify-center text-center"
       >
-        <p className="intro-eyebrow text-[10px] sm:text-xs uppercase tracking-[0.36em] text-[#E3BC73] font-medium mb-4 sm:mb-6">
-          Haute Parfumerie Artesanal
+        <p className="intro-eyebrow text-[10px] sm:text-xs uppercase tracking-[0.32em] text-[#E3BC73] font-medium mb-3 sm:mb-5">
+          Natura · Eudora · O Boticário
         </p>
 
-        {/* BELLE Monumental Staggered Serif Display */}
-        <div className="overflow-hidden py-1">
+        <div className="overflow-hidden py-1 max-w-full">
           <h1
-            className="font-serif-display font-medium uppercase leading-[0.88] tracking-[0.14em] sm:tracking-[0.18em] flex items-center justify-center flex-nowrap"
-            style={{ fontSize: 'clamp(3.6rem, 12.5vw, 9.75rem)' }}
+            className="font-serif-display font-medium uppercase leading-[0.88] tracking-[0.16em] sm:tracking-[0.2em] flex items-center justify-center flex-nowrap"
+            style={{ fontSize: 'clamp(3.6rem, 13vw, 9.75rem)' }}
           >
-            {BELLE_LETTERS.map((letter, idx) => (
+            {JACK_LETTERS.map((letter, idx) => (
               <span
-                key={`${letter}-${idx}`}
+                key={`j-${letter}-${idx}`}
                 className="intro-letter inline-block bg-gradient-to-b from-[#FFF9EE] via-[#F2D9A2] to-[#C4943F] bg-clip-text text-transparent drop-shadow-[0_12px_36px_rgba(0,0,0,0.65)]"
               >
                 {letter}
@@ -490,30 +478,27 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
           </h1>
         </div>
 
-        {/* FRAGRANCES Wide Editorial Subtitle */}
         <div
-          className="intro-fragrances font-serif-display uppercase text-[#F2ECE1]/92 mt-2 sm:mt-4 tracking-[0.42em]"
-          style={{ fontSize: 'clamp(0.95rem, 2.5vw, 1.95rem)' }}
+          className="intro-subtitle font-serif-display uppercase text-[#F2ECE1]/92 mt-2 sm:mt-4 tracking-[0.42em]"
+          style={{ fontSize: 'clamp(1rem, 2.6vw, 2rem)' }}
         >
-          Fragrances
+          Cosméticos
         </div>
 
-        {/* Free Horizon Gold Filament (not a box or frame) */}
         <div
           aria-hidden="true"
-          className="intro-filament w-28 sm:w-44 h-[1px] bg-gradient-to-r from-transparent via-[#E3BC73] to-transparent my-6 sm:my-7 origin-center"
+          className="intro-filament w-28 sm:w-44 h-[1px] bg-gradient-to-r from-transparent via-[#E3BC73] to-transparent my-5 sm:my-6 origin-center"
         />
 
-        <p className="intro-slogan font-editorial-italic text-lg sm:text-2xl text-[#E5DEC9]/88 max-w-lg">
-          Sua essência, sua beleza, sua marca.
+        <p className="intro-slogan font-editorial-italic text-base sm:text-xl text-[#E5DEC9]/88 max-w-xl">
+          Entregas e retiradas em Serra Talhada - PE · Loja Online para todo o Brasil
         </p>
       </div>
 
-      {/* Bottom Discreet Transition Action & Hairline Progress */}
       <div className="relative z-10 max-w-[1280px] w-full mx-auto px-6 pb-8 space-y-5">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <span className="text-[11px] uppercase tracking-[0.22em] text-[#E5DEC9]/55">
-            Coleção Parfum 50ml
+            Jack Cosméticos · Oficial
           </span>
 
           <button
@@ -522,7 +507,7 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
             onClick={triggerExit}
             className="inline-flex items-center gap-2.5 px-6 py-2.5 rounded-full border border-[#E3BC73]/45 bg-[#161412]/50 hover:bg-[#E3BC73] text-xs font-medium tracking-[0.14em] uppercase text-[#FAF8F4] hover:text-[#11100E] transition-colors cursor-pointer"
           >
-            <span>Entrar na Boutique</span>
+            <span>Entrar na Loja</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>

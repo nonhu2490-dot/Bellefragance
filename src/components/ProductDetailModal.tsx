@@ -147,7 +147,7 @@ export function ProductDetailModal({
                   <div className="flex flex-wrap items-center gap-2 text-xs text-[#5C5346] dark:text-[#B6AA99]">
                     <span>Linha {product.line}</span>
                     <span aria-hidden="true">·</span>
-                    <span>Inspirado em {product.inspiration}</span>
+                    <span>Marca: {product.inspiration}</span>
                     <span aria-hidden="true">·</span>
                     <span>{product.volume}</span>
                   </div>
@@ -168,7 +168,7 @@ export function ProductDetailModal({
                     )}
                   </div>
                   <p className="text-xs text-[#5C5346] dark:text-[#B6AA99] font-mono-num">
-                    {formatInstallment(product.price)} sem juros ou Pix com confirmação imediata via InfinitePay
+                    {formatInstallment(product.price)} sem juros no cartão ou Pix na finalização pelo WhatsApp
                   </p>
                 </div>
 
@@ -189,9 +189,9 @@ export function ProductDetailModal({
                     caption={product.fixation}
                   />
                   <ScentMeter
-                    label="Concentração de Essência"
-                    value={94}
-                    caption="Parfum Artesanal (28%)"
+                    label="Originalidade & Qualidade"
+                    value={98}
+                    caption={`${product.inspiration} · Original Lacrado`}
                   />
                 </div>
 
@@ -273,11 +273,11 @@ export function ProductDetailModal({
                     : [
                         {
                           id: 'default-rev',
-                          author: 'Cliente Verificado Belle',
-                          city: 'Salvador, BA',
+                          author: 'Cliente Verificada',
+                          city: 'Serra Talhada, PE',
                           rating: 5,
-                          comment: 'Fixação excelente e embalagem impecável. Superou todas as expectativas.',
-                          date: '2026-11-29',
+                          comment: 'Produto original lacrado, aroma maravilhoso e entrega super atenciosa.',
+                          date: '2026-12-08',
                         },
                       ]
                   ).map((rev) => (
@@ -318,7 +318,7 @@ export function ProductDetailModal({
                     />
                     <div className="min-w-0">
                       <div className="text-[11px] text-[#5C5346] dark:text-[#B6AA99] truncate">
-                        Inspiração: {rel.inspiration}
+                        {rel.inspiration} · {rel.volume}
                       </div>
                       <div className="font-serif-display text-sm font-semibold text-[#161412] dark:text-[#F6F1E7] truncate">
                         {rel.name}

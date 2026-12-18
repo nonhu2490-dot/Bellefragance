@@ -98,7 +98,7 @@ service cloud.firestore {
           'shippingNumber', 'shippingComplement', 'shippingNeighborhood',
           'shippingCity', 'shippingState', 'shippingMethod', 'shippingCost',
           'couponCode', 'discountAmount', 'subtotal', 'total', 'paymentMethod',
-          'paymentStatus', 'orderStatus', 'infinitePayUrl', 'infinitePayNsu',
+          'paymentStatus', 'orderStatus',
           'itemCount', 'createdAt', 'updatedAt'
         ]) &&
         isValidId(data.id) &&
@@ -122,11 +122,9 @@ service cloud.firestore {
         data.discountAmount is number && data.discountAmount >= 0 && data.discountAmount <= 50000 &&
         data.subtotal is number && data.subtotal >= 0 && data.subtotal <= 500000 &&
         data.total is number && data.total >= 0 && data.total <= 500000 &&
-        data.paymentMethod in ['infinitepay_pix', 'infinitepay_card', 'pdv_cash', 'pdv_pix', 'pdv_card'] &&
+        data.paymentMethod in ['pix', 'card', 'cash', 'pdv_cash', 'pdv_pix', 'pdv_card'] &&
         data.paymentStatus in ['pendente', 'pago', 'cancelado'] &&
         data.orderStatus in ['pendente', 'pago', 'enviado', 'entregue', 'cancelado'] &&
-        (!('infinitePayUrl' in data) || isStringBounded(data.infinitePayUrl, 0, 500)) &&
-        (!('infinitePayNsu' in data) || isStringBounded(data.infinitePayNsu, 0, 120)) &&
         data.itemCount is int && data.itemCount >= 1 && data.itemCount <= 100 &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
@@ -176,13 +174,13 @@ service cloud.firestore {
           'id', 'brandName', 'slogan', 'heroTitle', 'heroSubtitle', 'heroCtaText',
           'whatsappNumber', 'whatsappMessage', 'instagramHandle', 'primaryColor',
           'accentColor', 'freeShippingThreshold', 'flatShippingFee',
-          'infinitePayHandle', 'seoTitle', 'seoDescription', 'updatedAt'
+          'seoTitle', 'seoDescription', 'updatedAt'
         ]) &&
         data.keys().hasOnly([
           'id', 'brandName', 'slogan', 'heroTitle', 'heroSubtitle', 'heroCtaText',
           'whatsappNumber', 'whatsappMessage', 'instagramHandle', 'primaryColor',
           'accentColor', 'freeShippingThreshold', 'flatShippingFee',
-          'infinitePayHandle', 'seoTitle', 'seoDescription', 'updatedAt'
+          'seoTitle', 'seoDescription', 'updatedAt'
         ]) &&
         isValidId(data.id) &&
         isStringBounded(data.brandName, 1, 80) &&
@@ -197,7 +195,6 @@ service cloud.firestore {
         isStringBounded(data.accentColor, 4, 20) &&
         data.freeShippingThreshold is number && data.freeShippingThreshold >= 0 &&
         data.flatShippingFee is number && data.flatShippingFee >= 0 &&
-        isStringBounded(data.infinitePayHandle, 0, 80) &&
         isStringBounded(data.seoTitle, 1, 140) &&
         isStringBounded(data.seoDescription, 1, 300) &&
         data.updatedAt is timestamp;

@@ -26,7 +26,7 @@ export class ErrorBoundary extends React.Component<
       return (
         <div className="min-h-screen flex items-center justify-center bg-[#FAF8F4] text-[#161412] p-6">
           <div className="max-w-md w-full bg-white border border-[#E5DEC9] p-8 space-y-4">
-            <h2 className="font-serif-display text-2xl font-semibold">Belle Fragrances</h2>
+            <h2 className="font-serif-display text-2xl font-semibold">Jack Cosméticos</h2>
             <p className="text-sm text-[#5C5346]">
               Não foi possível concluir a operação solicitada. Recarregue a página ou tente novamente.
             </p>

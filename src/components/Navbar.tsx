@@ -1,6 +1,5 @@
 import { Menu, ShoppingBag, X } from 'lucide-react';
 import { useState } from 'react';
-import { BRAND_LOGO_URL } from '../data/catalog';
 
 interface NavbarProps {
   brandName: string;
@@ -11,7 +10,6 @@ interface NavbarProps {
 
 export function Navbar({ brandName, cartCount, onNavigate, onOpenCart }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [logoError, setLogoError] = useState(false);
 
   const handleLink = (target: 'home' | 'colecao' | 'feminina' | 'masculina' | 'sobre' | 'contato') => {
     setMobileOpen(false);
@@ -21,26 +19,24 @@ export function Navbar({ brandName, cartCount, onNavigate, onOpenCart }: NavbarP
   return (
     <header className="sticky top-0 z-40 w-full bg-[#FAF8F4]/95 dark:bg-[#11100E]/95 backdrop-blur-md border-b border-[#E5DEC9] dark:border-[#2F2A24] transition-colors duration-200">
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 h-[76px] sm:h-[82px] flex items-center justify-between gap-3 md:gap-8">
-        {/* Zone 1: Transparent Brand Logo */}
+        {/* Zone 1: Editorial JC Brand Wordmark */}
         <button
           type="button"
           onClick={() => handleLink('home')}
           aria-label={brandName}
-          className="inline-flex items-center bg-transparent shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B88A3B] rounded-lg"
+          className="inline-flex items-center gap-3 bg-transparent shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B88A3B] rounded-lg text-left"
         >
-          {!logoError ? (
-            <img
-              src={BRAND_LOGO_URL}
-              alt={brandName}
-              referrerPolicy="no-referrer"
-              onError={() => setLogoError(true)}
-              className="h-14 sm:h-16 w-auto max-w-[190px] sm:max-w-[220px] object-contain bg-transparent select-none drop-shadow-[0_1px_2px_rgba(22,20,18,0.16)] dark:drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)] transition-transform duration-200 hover:scale-[1.02]"
-            />
-          ) : (
-            <span className="font-serif-display text-xl sm:text-2xl md:text-[26px] font-semibold tracking-[0.03em] text-[#161412] dark:text-[#F6F1E7] whitespace-nowrap">
-              {brandName}
+          <span className="font-serif-display text-2xl sm:text-[28px] italic font-semibold tracking-tight text-[#B88A3B] dark:text-[#D1A654] leading-none">
+            JC
+          </span>
+          <span className="flex flex-col leading-none">
+            <span className="font-serif-display text-xl sm:text-[24px] font-semibold tracking-[0.02em] text-[#161412] dark:text-[#F6F1E7] whitespace-nowrap">
+              Jack
             </span>
-          )}
+            <span className="text-[9px] sm:text-[10px] uppercase tracking-[0.26em] text-[#5C5346] dark:text-[#B6AA99] mt-0.5 whitespace-nowrap">
+              Cosméticos
+            </span>
+          </span>
         </button>
 
         {/* Zone 2: 5 concise single-line nav links */}
@@ -50,7 +46,7 @@ export function Navbar({ brandName, cartCount, onNavigate, onOpenCart }: NavbarP
             onClick={() => handleLink('colecao')}
             className="hover:text-[#161412] dark:hover:text-[#F6F1E7] hover:underline underline-offset-8 decoration-[#B88A3B] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            Coleção
+            Catálogo
           </button>
           <button
             type="button"
@@ -110,10 +106,10 @@ export function Navbar({ brandName, cartCount, onNavigate, onOpenCart }: NavbarP
         <div className="md:hidden border-t border-[#E5DEC9] dark:border-[#2F2A24] bg-[#FAF8F4] dark:bg-[#11100E] px-6 py-5 space-y-3">
           {(
             [
-              ['colecao', 'Coleção Completa'],
-              ['feminina', 'Linha Feminina'],
-              ['masculina', 'Linha Masculina'],
-              ['sobre', 'Sobre a Belle'],
+              ['colecao', 'Catálogo Completo'],
+              ['feminina', 'Perfumaria Feminina'],
+              ['masculina', 'Perfumaria Masculina'],
+              ['sobre', 'Sobre a Loja'],
               ['contato', 'Contato'],
             ] as const
           ).map(([key, label]) => (

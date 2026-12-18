@@ -30,7 +30,7 @@ async function startServer() {
   }
 
   app.listen(port, '0.0.0.0', () => {
-    console.log(`Belle Fragrances server listening on http://0.0.0.0:${port}`);
+    console.log(`Jack Cosméticos server listening on http://0.0.0.0:${port}`);
   });
 }
 

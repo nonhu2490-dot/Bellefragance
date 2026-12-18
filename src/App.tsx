@@ -12,7 +12,6 @@ import {
 } from 'lucide-react';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AdminPanel } from './components/AdminPanel';
-import { AtelierBottle3D } from './components/AtelierBottle3D';
 import { CartDrawer } from './components/CartDrawer';
 import { CheckoutView } from './components/CheckoutView';
 import { CinematicIntro } from './components/CinematicIntro';
@@ -44,26 +43,26 @@ const CLIENT_TESTIMONIALS = [
   {
     id: 't1',
     quote:
-      'Troquei meu frasco importado pelo Good Belle e recebo os mesmos elogios no escritório — com fixação de mais de 12 horas na pele.',
+      'Comprei o Essencial Exclusivo e o Tododia 400ml. Atendimento atencioso e entrega no mesmo dia aqui em Serra Talhada!',
     name: 'Mariana Andrade',
-    role: 'Arquiteta · Belo Horizonte, MG',
-    product: 'Good Belle (50ml Parfum)',
+    role: 'Serra Talhada, PE',
+    product: 'Essencial Exclusivo Floral',
   },
   {
     id: 't2',
     quote:
-      'O Lancelot entrega a baunilha bourbon amadeirada com equilíbrio impecável. Embalagem digna de alta perfumaria de nicho.',
+      'O Malbec e o The Blend Bourbon vieram lacrados e bem embalados. Excelente opção para presentear com segurança.',
     name: 'Henrique Saldanha',
-    role: 'Empresário · Salvador, BA',
-    product: 'Lancelot (50ml Parfum)',
+    role: 'Serra Talhada, PE',
+    product: 'Malbec Desodorante Colônia',
   },
   {
     id: 't3',
     quote:
-      'Erba One projeta com elegância do início ao fim da noite. Já garanti o terceiro frasco e presenteei minha irmã com o Lilly Belle.',
-    name: 'Camila Vasconcelos',
-    role: 'Médica · São Paulo, SP',
-    product: 'Erba One (50ml Parfum)',
+      'Fiz o pedido do Lily e do La Victorie Intense pelo WhatsApp, paguei no Pix e recebi pelos Correios super rápido.',
+    name: 'Renata Vasconcelos',
+    role: 'Recife, PE',
+    product: 'Lily Eau de Parfum',
   },
 ];
 
@@ -130,7 +129,9 @@ export default function App() {
   }, [darkMode]);
 
   useEffect(() => {
-    document.title = settings.seoTitle || 'Belle Fragrances — Alta Perfumaria Artesanal';
+    document.title =
+      settings.seoTitle ||
+      'Jack Cosméticos — Perfumes & Cosméticos | Natura, Eudora e O Boticário';
   }, [settings.seoTitle]);
 
   // Global Cmd+K / Ctrl+K shortcut for Command Search Modal
@@ -373,17 +374,7 @@ export default function App() {
             onSelectProduct={(p) => setSelectedProduct(p)}
           />
 
-          {/* 2. INTERACTIVE THREE.JS 360° COUTURE ATELIER */}
-          <AtelierBottle3D
-            onExploreFragrance={(name) => {
-              const target = products.find(
-                (p) => p.name.toLowerCase() === name.toLowerCase(),
-              );
-              if (target) setSelectedProduct(target);
-            }}
-          />
-
-          {/* 3. SKIPER-STYLE EXPANDING OLFACTORY FAMILIES + SMART COLLECTION GRID */}
+          {/* 2. EXPANDING BRAND CHAPTERS + SMART COLLECTION GRID */}
           <OlfactoryGalleryStrip
             onSelectChapter={(filterKey) => {
               setLineFilter(filterKey);
@@ -395,16 +386,16 @@ export default function App() {
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-[#E5DEC9] dark:border-[#2F2A24] pb-8">
               <div className="space-y-2 max-w-xl">
                 <span className="text-[11px] uppercase tracking-[0.24em] text-[#B88A3B] font-medium">
-                  La Collection · Curadoria Olfativa
+                  Natura · Eudora · O Boticário
                 </span>
                 <h2 className="font-serif-display text-3xl md:text-[42px] font-medium text-[#161412] dark:text-[#F6F1E7] leading-tight">
-                  Coleção{' '}
+                  Catálogo{' '}
                   <span className="font-editorial-italic text-[#0E3B2C] dark:text-[#D1A654]">
-                    Belle Fragrances
+                    Jack Cosméticos
                   </span>
                 </h2>
                 <p className="text-sm text-[#5C5346] dark:text-[#B6AA99] leading-relaxed">
-                  Pesquise pela assinatura Belle ou pelo ícone internacional de inspiração — como “Good Girl”, “Lily”, “Althair” ou “Yara”.
+                  Pesquise pelo produto ou pela marca favorita — Natura, Eudora ou O Boticário, de perfumaria fina a hidratantes Tododia e kits para presente.
                 </p>
               </div>
 
@@ -417,7 +408,7 @@ export default function App() {
                     type="search"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Filtrar coleção ou inspiração..."
+                    placeholder="Buscar perfume, Natura, Eudora, O Boticário..."
                     className="w-full min-w-0 pl-11 pr-4 py-2.5 rounded-full text-sm bg-white dark:bg-[#1A1815] border border-[#E5DEC9] dark:border-[#2F2A24] focus:outline-none focus:border-[#0E3B2C]"
                   />
                 </div>
@@ -490,7 +481,7 @@ export default function App() {
                   onChange={(e) => setSortBy(e.target.value as 'featured' | 'price-asc' | 'price-desc')}
                   className="w-full sm:w-auto max-w-full min-w-0 px-4 py-2 rounded-full text-xs bg-white dark:bg-[#1A1815] border border-[#E5DEC9] dark:border-[#2F2A24] focus:outline-none cursor-pointer"
                 >
-                  <option value="featured">Destaques do Ateliê</option>
+                  <option value="featured">Mais Procurados</option>
                   <option value="price-asc">Menor Preço</option>
                   <option value="price-desc">Maior Preço</option>
                 </select>
@@ -552,7 +543,7 @@ export default function App() {
             </div>
           </section>
 
-          {/* 4. SOBRE A BELLE & DIÁRIO OLFATIVO */}
+          {/* 3. SOBRE A LOJA & DICAS DE BELEZA */}
           <section
             id="sobre"
             className="border-y border-[#E5DEC9] dark:border-[#2F2A24] bg-white dark:bg-[#1A1815] overflow-x-clip"
@@ -561,7 +552,7 @@ export default function App() {
               <div className="lg:col-span-6 min-w-0 rounded-2xl overflow-hidden border border-[#E5DEC9] dark:border-[#2F2A24] min-h-[300px] sm:min-h-[340px]">
                 <img
                   src={IMG_ATELIER_BOTANICAL}
-                  alt="Bancada artesanal do ateliê Belle Fragrances com bergamota, jasmim e baunilha"
+                  alt="Curadoria Jack Cosméticos — Perfumes e cosméticos Natura, Eudora e O Boticário"
                   referrerPolicy="no-referrer"
                   className="gsap-atelier-parallax w-full h-[112%] object-cover"
                 />
@@ -569,59 +560,59 @@ export default function App() {
 
               <div className="lg:col-span-6 min-w-0 flex flex-col justify-center space-y-6">
                 <span className="text-[11px] uppercase tracking-[0.24em] text-[#B88A3B] font-medium">
-                  Savon & Parfums · L’Esprit Belle
+                  Serra Talhada - PE · Loja Online
                 </span>
                 <h2 className="font-serif-display text-3xl md:text-[42px] font-medium text-[#161412] dark:text-[#F6F1E7] leading-tight [text-wrap:balance]">
-                  Perfumaria artesanal feita com{' '}
+                  Perfumes, cuidados e mimos especiais com{' '}
                   <span className="font-editorial-italic text-[#0E3B2C] dark:text-[#D1A654]">
-                    amor em cada detalhe.
+                    carinho em cada pedido.
                   </span>
                 </h2>
                 <p className="text-[15px] text-[#5C5346] dark:text-[#B6AA99] leading-relaxed">
-                  Nascida com o propósito de tornar a alta perfumaria internacional acessível sem abrir mão da excelência, a Belle Fragrances elabora cada frasco de 50ml em concentração Parfum, unindo matérias-primas selecionadas e tempo rigoroso de maceração.
+                  A Jack Cosméticos reúne o melhor da perfumaria e dos cuidados pessoais originais das marcas Natura, Eudora e O Boticário em Serra Talhada - PE.
                 </p>
                 <p className="text-[15px] text-[#5C5346] dark:text-[#B6AA99] leading-relaxed">
-                  De Salvador para todo o Brasil, traduzimos grandes clássicos da perfumaria mundial em criações envolventes, elegantes e de fixação memorável.
+                  Faça seu pedido online com entregas e retiradas rápidas em Serra Talhada ou receba em qualquer cidade do Brasil pelos Correios.
                 </p>
 
                 <div className="grid grid-cols-3 gap-4 sm:gap-6 pt-4 border-t border-[#E5DEC9] dark:border-[#2F2A24]">
                   <div>
                     <div className="font-mono-num text-xl sm:text-2xl font-medium text-[#0E3B2C] dark:text-[#D1A654]">
-                      50ml
+                      3 Marcas
                     </div>
                     <div className="text-xs text-[#5C5346] dark:text-[#B6AA99] mt-0.5">
-                      Concentração Parfum
+                      Natura, Eudora e O Boticário
                     </div>
                   </div>
                   <div>
                     <div className="font-mono-num text-xl sm:text-2xl font-medium text-[#0E3B2C] dark:text-[#D1A654]">
-                      10–14h
+                      No dia
                     </div>
                     <div className="text-xs text-[#5C5346] dark:text-[#B6AA99] mt-0.5">
-                      Fixação média na pele
+                      Entregas / Retiradas Serra Talhada
                     </div>
                   </div>
                   <div>
                     <div className="font-mono-num text-xl sm:text-2xl font-medium text-[#0E3B2C] dark:text-[#D1A654]">
-                      98%
+                      100%
                     </div>
                     <div className="text-xs text-[#5C5346] dark:text-[#B6AA99] mt-0.5">
-                      Satisfação em 60 dias
+                      Produtos originais lacrados
                     </div>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Diário Olfativo */}
+            {/* Dicas & Curadoria */}
             <div id="diario" className="max-w-[1280px] mx-auto px-4 sm:px-6 pb-20 space-y-6">
               <div className="flex items-center justify-between border-t border-[#E5DEC9] dark:border-[#2F2A24] pt-12">
                 <div>
                   <span className="text-[11px] uppercase tracking-[0.24em] text-[#B88A3B]">
-                    Le Journal
+                    Guia de Beleza
                   </span>
                   <h3 className="font-serif-display text-3xl font-medium mt-1">
-                    Diário Olfativo
+                    Dicas de Perfumaria & Presentes
                   </h3>
                 </div>
               </div>
@@ -666,17 +657,17 @@ export default function App() {
           <section id="contato" className="max-w-[1280px] mx-auto px-6 py-16 md:py-20">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
               <div className="lg:col-span-5 space-y-5">
-                <span className="text-[11px] uppercase tracking-[0.24em] text-[#B88A3B] font-medium">
-                  Consultoria Privée
+                  <span className="text-[11px] uppercase tracking-[0.24em] text-[#B88A3B] font-medium">
+                  Atendimento Personalizado
                 </span>
                 <h2 className="font-serif-display text-3xl md:text-4xl font-medium [text-wrap:balance]">
-                  Fale com uma{' '}
+                  Peça o seu produto com a{' '}
                   <span className="font-editorial-italic text-[#0E3B2C] dark:text-[#D1A654]">
-                    Consultora Olfativa
+                    Jack Cosméticos
                   </span>
                 </h2>
                 <p className="text-sm text-[#5C5346] dark:text-[#B6AA99] leading-relaxed">
-                  Dúvidas sobre qual perfume combina mais com o seu estilo, pedidos corporativos ou revenda? Envie sua mensagem ou chame diretamente no WhatsApp oficial.
+                  Dúvidas sobre perfumes, kits presenteáveis ou entregas e retiradas em Serra Talhada - PE? Fale com a gente diretamente pelo WhatsApp oficial ou envie sua mensagem.
                 </p>
 
                 <div className="pt-2 space-y-3 text-sm">
@@ -687,7 +678,7 @@ export default function App() {
                     className="inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-[#0E3B2C] text-[#FAF8F4] text-xs font-medium hover:bg-[#0B2E22] transition-colors shadow-sm"
                   >
                     <MessageCircle className="w-4 h-4" />
-                    <span>Atendimento WhatsApp (71 98185-6303)</span>
+                    <span>Peça pelo WhatsApp Oficial</span>
                   </a>
                 </div>
               </div>

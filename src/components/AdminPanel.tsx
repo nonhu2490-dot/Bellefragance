@@ -15,7 +15,6 @@ import {
 } from 'lucide-react';
 import { signInWithPopup, signOut } from 'firebase/auth';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { BRAND_LOGO_URL } from '../data/catalog';
 import { auth, googleProvider } from '../lib/firebase';
 import { syncCatalogToFirestore } from '../lib/firestoreSync';
 import { fileToBase64, formatBRL } from '../lib/format';
@@ -55,7 +54,16 @@ interface OverviewResponse {
     topProducts: { productId: string; name: string; qty: number; revenue: number }[];
   };
   vercelBlobConfigured: boolean;
-  infinitePayConfigured: boolean;
+}
+
+async function safeReadJson<T>(resp: Response): Promise<T | null> {
+  const text = await resp.text();
+  if (!text) return null;
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    return null;
+  }
 }
 
 export function AdminPanel({ onExit, onDataUpdated }: AdminPanelProps) {
@@ -71,6 +79,7 @@ export function AdminPanel({ onExit, onDataUpdated }: AdminPanelProps) {
 
   const [activeTab, setActiveTab] = useState<AdminTab>('dashboard');
   const [overview, setOverview] = useState<OverviewResponse | null>(null);
+  const [overviewError, setOverviewError] = useState('');
   const [loadingOverview, setLoadingOverview] = useState(false);
   const [toast, setToast] = useState('');
 
@@ -104,25 +113,44 @@ export function AdminPanel({ onExit, onDataUpdated }: AdminPanelProps) {
   };
 
   useEffect(() => {
+    let active = true;
     fetch('/api/admin/auth-status')
-      .then((r) => r.json())
-      .then((d) => setAuthMode(d.mode || 'env'))
-      .catch(() => setAuthMode('env'));
+      .then(async (r) => {
+        const d = await safeReadJson<{ mode?: 'env' | 'claimed' | 'claim_required' }>(r);
+        if (!active) return;
+        setAuthMode(d?.mode || 'env');
+      })
+      .catch(() => {
+        if (active) setAuthMode('env');
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const loadOverview = useCallback(async (token: string) => {
     setLoadingOverview(true);
+    setOverviewError('');
     try {
       const resp = await fetch('/api/admin/overview', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (resp.status === 401) {
         setAdminToken(null);
+        setAuthError('Sessão administrativa expirada. Faça login novamente.');
         return;
       }
-      const data = (await resp.json()) as OverviewResponse;
+      const data = await safeReadJson<OverviewResponse & { error?: string }>(resp);
+      if (!resp.ok || !data || !data.metrics || !Array.isArray(data.products)) {
+        setOverviewError(
+          data?.error || `Erro ao carregar o painel (HTTP ${resp.status}). Tente novamente.`,
+        );
+        return;
+      }
       setOverview(data);
       setSettingsDraft(data.settings);
+    } catch {
+      setOverviewError('Não foi possível conectar com a API do painel administrativo.');
     } finally {
       setLoadingOverview(false);
     }
@@ -145,17 +173,32 @@ export function AdminPanel({ onExit, onDataUpdated }: AdminPanelProps) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: loginEmail.trim(), password: loginPassword }),
       });
-      const data = await resp.json();
-      if (!resp.ok) {
-        if (data.claimRequired) setAuthMode('claim_required');
-        setAuthError(data.error || 'Falha ao autenticar.');
+      const data = await safeReadJson<{
+        token?: string;
+        email?: string;
+        error?: string;
+        claimRequired?: boolean;
+      }>(resp);
+
+      if (!resp.ok || !data?.token) {
+        if (data?.claimRequired) {
+          setAuthMode('claim_required');
+          setAuthError(
+            'Primeiro acesso detectado: clique em "Definir Credenciais e Entrar" para ativar este login administrativo.',
+          );
+          return;
+        }
+        setAuthError(
+          data?.error ||
+            `Falha ao autenticar (HTTP ${resp.status}). Verifique suas credenciais.`,
+        );
         return;
       }
       setAdminToken(data.token);
-      setAdminEmailDisplay(data.email);
+      setAdminEmailDisplay(data.email || loginEmail.trim());
       setLoginPassword('');
     } catch {
-      setAuthError('Erro de conexão com o servidor.');
+      setAuthError('Erro de conexão com o servidor. Recarregue a página e tente novamente.');
     } finally {
       setAuthBusy(false);
     }
@@ -172,13 +215,13 @@ export function AdminPanel({ onExit, onDataUpdated }: AdminPanelProps) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ idToken }),
       });
-      const data = await resp.json();
-      if (!resp.ok) {
-        setAuthError(data.error || 'Conta Google não autorizada.');
+      const data = await safeReadJson<{ token?: string; email?: string; error?: string }>(resp);
+      if (!resp.ok || !data?.token) {
+        setAuthError(data?.error || 'Conta Google não autorizada.');
         return;
       }
       setAdminToken(data.token);
-      setAdminEmailDisplay(data.email);
+      setAdminEmailDisplay(data.email || cred.user.email || '');
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : 'Login Google cancelado.');
     } finally {
@@ -189,6 +232,7 @@ export function AdminPanel({ onExit, onDataUpdated }: AdminPanelProps) {
   const handleLogout = async () => {
     setAdminToken(null);
     setOverview(null);
+    setOverviewError('');
     try {
       await signOut(auth);
     } catch {
@@ -346,7 +390,7 @@ export function AdminPanel({ onExit, onDataUpdated }: AdminPanelProps) {
       },
       body: JSON.stringify({
         customerName: pdvCustomer || 'Cliente Balcão (PDV)',
-        customerPhone: pdvPhone || '71981856303',
+        customerPhone: pdvPhone || '87999999999',
         discountAmount: Number(pdvDiscount) || 0,
         paymentMethod: pdvPayment,
         items: pdvCart.map((i) => ({ productId: i.product.id, quantity: i.quantity })),
@@ -428,12 +472,14 @@ export function AdminPanel({ onExit, onDataUpdated }: AdminPanelProps) {
         <div className="w-full max-w-md bg-white dark:bg-[#1A1815] border border-[#E5DEC9] dark:border-[#2F2A24] p-8 space-y-6">
           <div className="flex items-center justify-between gap-4">
             <div className="space-y-2">
-              <img
-                src={BRAND_LOGO_URL}
-                alt="Belle Fragrances"
-                referrerPolicy="no-referrer"
-                className="h-14 w-auto max-w-[180px] object-contain bg-transparent drop-shadow-[0_1px_2px_rgba(22,20,18,0.16)] dark:drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)]"
-              />
+              <div className="inline-flex items-baseline gap-2">
+                <span className="font-serif-display italic text-2xl font-semibold text-[#B88A3B]">
+                  JC
+                </span>
+                <span className="font-serif-display text-lg font-semibold text-[#161412] dark:text-[#F6F1E7]">
+                  Jack Cosméticos
+                </span>
+              </div>
               <h1 className="font-serif-display text-2xl font-semibold">
                 {authMode === 'claim_required'
                   ? 'Configurar Acesso Inicial'
@@ -526,12 +572,14 @@ export function AdminPanel({ onExit, onDataUpdated }: AdminPanelProps) {
       <aside className="w-full md:w-64 shrink-0 bg-white dark:bg-[#1A1815] border-b md:border-b-0 md:border-r border-[#E5DEC9] dark:border-[#2F2A24] flex flex-col justify-between">
         <div>
           <div className="p-6 border-b border-[#E5DEC9] dark:border-[#2F2A24] space-y-2">
-            <img
-              src={BRAND_LOGO_URL}
-              alt="Belle Fragrances"
-              referrerPolicy="no-referrer"
-              className="h-14 w-auto max-w-[180px] object-contain bg-transparent drop-shadow-[0_1px_2px_rgba(22,20,18,0.16)] dark:drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)]"
-            />
+            <div className="inline-flex items-baseline gap-2">
+              <span className="font-serif-display italic text-2xl font-semibold text-[#B88A3B]">
+                JC
+              </span>
+              <span className="font-serif-display text-base font-semibold leading-tight text-[#161412] dark:text-[#F6F1E7]">
+                Jack Cosméticos
+              </span>
+            </div>
             <div className="text-xs text-[#5C5346] dark:text-[#B6AA99] truncate">
               {adminEmailDisplay}
             </div>
@@ -617,7 +665,18 @@ export function AdminPanel({ onExit, onDataUpdated }: AdminPanelProps) {
 
         {loadingOverview && !overview ? (
           <div className="py-16 text-center text-sm text-[#5C5346]">
-            Carregando indicadores da Belle Fragrances...
+            Carregando indicadores da Jack Cosméticos...
+          </div>
+        ) : overviewError && !overview ? (
+          <div className="max-w-lg mx-auto my-12 bg-white dark:bg-[#1A1815] border border-[#E5DEC9] dark:border-[#2F2A24] p-8 text-center space-y-4">
+            <p className="text-sm text-red-700 dark:text-red-400">{overviewError}</p>
+            <button
+              type="button"
+              onClick={() => adminToken && loadOverview(adminToken)}
+              className="px-5 py-2.5 rounded-full text-xs font-medium bg-[#0E3B2C] text-[#FAF8F4] cursor-pointer"
+            >
+              Tentar Novamente
+            </button>
           </div>
         ) : overview ? (
           <>
@@ -705,9 +764,9 @@ export function AdminPanel({ onExit, onDataUpdated }: AdminPanelProps) {
                         <span className="font-mono-num">{overview.contactMessages.length}</span>
                       </div>
                       <div className="flex justify-between py-2">
-                        <span className="text-[#5C5346] dark:text-[#B6AA99]">InfinitePay</span>
+                        <span className="text-[#5C5346] dark:text-[#B6AA99]">Checkout WhatsApp</span>
                         <span className="text-xs font-medium">
-                          {overview.infinitePayConfigured ? 'Ativo (Handle Configurado)' : 'Modo Sandbox'}
+                          Ativo (wa.me Direto)
                         </span>
                       </div>
                     </div>
@@ -755,7 +814,7 @@ export function AdminPanel({ onExit, onDataUpdated }: AdminPanelProps) {
                         <div className="min-w-0">
                           <div className="font-medium text-sm truncate">{p.name}</div>
                           <div className="text-xs text-[#5C5346] dark:text-[#B6AA99] truncate">
-                            Insp. {p.inspiration} · Estoque: {p.stock}
+                            {p.inspiration} · Estoque: {p.stock}
                           </div>
                         </div>
                         <span className="font-mono-num text-sm font-medium shrink-0">
@@ -836,7 +895,7 @@ export function AdminPanel({ onExit, onDataUpdated }: AdminPanelProps) {
                         className="w-full px-3 py-2 text-sm bg-[#FAF8F4] dark:bg-[#11100E] border border-[#E5DEC9] dark:border-[#2F2A24]"
                       >
                         <option value="pdv_pix">Pix</option>
-                        <option value="pdv_card">Cartão InfinitePay</option>
+                        <option value="pdv_card">Cartão de Crédito / Débito</option>
                         <option value="pdv_cash">Dinheiro</option>
                       </select>
                     </div>
@@ -901,8 +960,8 @@ export function AdminPanel({ onExit, onDataUpdated }: AdminPanelProps) {
                   <table className="w-full text-left text-sm">
                     <thead className="border-b border-[#E5DEC9] dark:border-[#2F2A24] text-xs uppercase text-[#5C5346]">
                       <tr>
-                        <th className="py-3 px-4">Perfume</th>
-                        <th className="py-3 px-4">Inspiração</th>
+                        <th className="py-3 px-4">Produto</th>
+                        <th className="py-3 px-4">Marca</th>
                         <th className="py-3 px-4">Linha</th>
                         <th className="py-3 px-4 text-right">Preço</th>
                         <th className="py-3 px-4 text-right">Estoque</th>
@@ -986,7 +1045,7 @@ export function AdminPanel({ onExit, onDataUpdated }: AdminPanelProps) {
                           />
                         </div>
                         <div>
-                          <label className="block text-xs mb-1">Inspiração *</label>
+                          <label className="block text-xs mb-1">Marca (Natura / Eudora / O Boticário) *</label>
                           <input
                             type="text"
                             required
@@ -1365,7 +1424,7 @@ export function AdminPanel({ onExit, onDataUpdated }: AdminPanelProps) {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs mb-1">WhatsApp Oficial (somente números)</label>
+                    <label className="block text-xs mb-1">WhatsApp Oficial (Número com DDD ou Link wa.me)</label>
                     <input
                       type="text"
                       value={settingsDraft.whatsappNumber}
@@ -1397,22 +1456,7 @@ export function AdminPanel({ onExit, onDataUpdated }: AdminPanelProps) {
                       className="w-full px-3 py-2 text-sm border border-[#E5DEC9] dark:border-[#2F2A24] bg-[#FAF8F4] dark:bg-[#11100E]"
                     />
                   </div>
-                  <div>
-                    <label className="block text-xs mb-1">InfinitePay Handle (InfiniteTag)</label>
-                    <input
-                      type="text"
-                      placeholder="sua-infinitetag"
-                      value={settingsDraft.infinitePayHandle}
-                      onChange={(e) =>
-                        setSettingsDraft({
-                          ...settingsDraft,
-                          infinitePayHandle: e.target.value,
-                        })
-                      }
-                      className="w-full px-3 py-2 text-sm font-mono-num border border-[#E5DEC9] dark:border-[#2F2A24] bg-[#FAF8F4] dark:bg-[#11100E]"
-                    />
-                  </div>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:col-span-2">
                     <div>
                       <label className="block text-xs mb-1">Frete Grátis a partir de (R$)</label>
                       <input
@@ -1452,11 +1496,10 @@ export function AdminPanel({ onExit, onDataUpdated }: AdminPanelProps) {
                   <p className="text-[#5C5346] dark:text-[#B6AA99]">
                     Variáveis de ambiente suportadas automaticamente na Vercel:{' '}
                     <span className="font-mono-num">
-                      ADMIN_EMAIL, ADMIN_PASSWORD, INFINITEPAY_HANDLE, INFINITEPAY_WEBHOOK_SECRET, BLOB_READ_WRITE_TOKEN, APP_URL
+                      ADMIN_EMAIL, ADMIN_PASSWORD, BLOB_READ_WRITE_TOKEN, APP_URL
                     </span>
                     . Vercel Blob:{' '}
-                    {overview.vercelBlobConfigured ? 'Conectado' : 'Fallback local ativo'} · InfinitePay:{' '}
-                    {overview.infinitePayConfigured ? 'Handle configurado' : 'Sandbox ativo'}.
+                    {overview.vercelBlobConfigured ? 'Conectado' : 'Fallback local ativo'}.
                   </p>
                 </div>
               </form>

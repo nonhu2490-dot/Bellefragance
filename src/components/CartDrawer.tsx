@@ -246,7 +246,7 @@ export function CartDrawer({
                 Sua sacola está vazia
               </p>
               <p className="text-sm text-[#5C5346] dark:text-[#B6AA99] max-w-xs">
-                Explore nossa curadoria de fragrâncias artesanais inspiradas nos grandes clássicos internacionais.
+                Explore nossa seleção oficial de perfumes e cosméticos Natura, Eudora e O Boticário.
               </p>
             </div>
           ) : (
@@ -271,7 +271,7 @@ export function CartDrawer({
                             {product.name}
                           </h3>
                           <p className="text-xs text-[#5C5346] dark:text-[#B6AA99] truncate">
-                            {product.volume} · Insp. {product.inspiration}
+                            {product.volume} · {product.inspiration}
                           </p>
                         </div>
                         <button
@@ -353,7 +353,7 @@ export function CartDrawer({
                       type="tel"
                       value={deliveryDraft.customerPhone}
                       onChange={(e) => updateField('customerPhone', formatPhoneBR(e.target.value))}
-                      placeholder="(71) 99999-9999"
+                      placeholder="(87) 99999-9999"
                       className="w-full min-w-0 px-3.5 py-2 rounded-xl text-sm font-mono-num bg-[#FAF8F4] dark:bg-[#11100E] border border-[#E5DEC9] dark:border-[#2F2A24] focus:outline-none focus:border-[#0E3B2C]"
                     />
                   </div>
@@ -452,7 +452,7 @@ export function CartDrawer({
                       maxLength={2}
                       value={deliveryDraft.shippingState}
                       onChange={(e) => updateField('shippingState', e.target.value.toUpperCase())}
-                      placeholder="BA"
+                      placeholder="PE"
                       className="w-full min-w-0 px-3 py-2 rounded-xl text-xs uppercase bg-[#FAF8F4] dark:bg-[#11100E] border border-[#E5DEC9] dark:border-[#2F2A24] focus:outline-none focus:border-[#0E3B2C]"
                     />
                   </div>
@@ -464,9 +464,9 @@ export function CartDrawer({
                     <div className="flex items-center justify-between text-[11px] text-[#5C5346] dark:text-[#B6AA99]">
                       <span className="inline-flex items-center gap-1.5 font-medium text-[#161412] dark:text-[#F6F1E7]">
                         <Package className="w-3.5 h-3.5 text-[#0E3B2C] dark:text-[#D1A654]" />
-                        Opções Correios ({correiosOptions[0].regionLabel})
+                        Envio ({correiosOptions[0].regionLabel})
                       </span>
-                      <span>Envio Salvador · BA</span>
+                      <span>Saída Serra Talhada · PE</span>
                     </div>
 
                     <div className="space-y-2">

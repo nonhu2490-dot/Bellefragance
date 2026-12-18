@@ -1,6 +1,8 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { put } from '@vercel/blob';
 import express, { NextFunction, Request, Response } from 'express';
 import {
@@ -45,8 +47,8 @@ interface StoreState {
   adminCredential: AdminCredentialRecord | null;
 }
 
-const STATE_FILE = path.resolve('/tmp', 'belle-fragrances-state.json');
-const UPLOAD_DIR = path.resolve('/tmp', 'belle-fragrances-uploads');
+const STATE_FILE = path.resolve('/tmp', 'jack-cosmeticos-state.json');
+const UPLOAD_DIR = path.resolve('/tmp', 'jack-cosmeticos-uploads');
 
 const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
 const OWNER_GOOGLE_EMAIL = 'nonhu2490@gmail.com';
@@ -134,10 +136,6 @@ function verifyToken(token: string): Record<string, unknown> | null {
   }
 }
 
-function signSandboxConfirmToken(orderId: string): string {
-  return crypto.createHmac('sha256', SESSION_SECRET).update(`sandbox:${orderId}`).digest('hex');
-}
-
 function slugify(value: string): string {
   return value
     .normalize('NFD')
@@ -163,13 +161,6 @@ function requireAdmin(req: Request, res: Response, next: NextFunction): void {
   next();
 }
 
-function resolveBaseUrl(req: Request): string {
-  if (process.env.APP_URL) return process.env.APP_URL.replace(/\/+$/, '');
-  const proto = (req.headers['x-forwarded-proto'] as string) || req.protocol || 'https';
-  const host = (req.headers['x-forwarded-host'] as string) || req.headers.host || 'localhost:3000';
-  return `${proto}://${host}`;
-}
-
 function isValidImageUrl(url: string): boolean {
   if (url.startsWith('/src/assets/') || url.startsWith('/assets/') || url.startsWith('/api/uploads/')) {
     return true;
@@ -182,10 +173,37 @@ function isValidImageUrl(url: string): boolean {
   }
 }
 
+function loadFirebaseWebConfig(): { apiKey?: string } | null {
+  try {
+    const req = createRequire(import.meta.url);
+    return req('../../firebase-applet-config.json') as { apiKey?: string };
+  } catch {
+    const __dirname = path.dirname(fileURLToPath(import.meta.url));
+    const candidates = [
+      path.resolve(process.cwd(), 'firebase-applet-config.json'),
+      path.resolve(__dirname, '../../firebase-applet-config.json'),
+    ];
+    for (const candidate of candidates) {
+      if (fs.existsSync(candidate)) {
+        try {
+          return JSON.parse(fs.readFileSync(candidate, 'utf8')) as { apiKey?: string };
+        } catch {
+          // try next candidate
+        }
+      }
+    }
+    return null;
+  }
+}
+
 export function createApp() {
   const app = express();
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '6mb' }));
+
+  app.get('/api', (_req, res) => {
+    res.json({ ok: true, service: 'jack-cosmeticos-api' });
+  });
 
   // Public bootstrap endpoint (catalog, public site settings, journal posts)
   app.get('/api/bootstrap', (_req, res) => {
@@ -291,8 +309,8 @@ export function createApp() {
     res.json({ ok: true, id: entry.id });
   });
 
-  // InfinitePay Checkout Creation
-  app.post('/api/checkout/infinitepay', async (req, res) => {
+  // Store Order Checkout Creation (Direct WhatsApp + Store Order Registry)
+  app.post('/api/checkout', (req, res) => {
     const body = req.body ?? {};
     const customerName = typeof body.customerName === 'string' ? body.customerName.trim() : '';
     const customerEmail = typeof body.customerEmail === 'string' ? body.customerEmail.trim() : '';
@@ -307,7 +325,7 @@ export function createApp() {
     const shippingState = typeof body.shippingState === 'string' ? body.shippingState.trim() : '';
     const shippingMethod = typeof body.shippingMethod === 'string' ? body.shippingMethod.trim() : 'Entrega Padrão';
     const paymentMethod: PaymentMethod =
-      body.paymentMethod === 'infinitepay_card' ? 'infinitepay_card' : 'infinitepay_pix';
+      body.paymentMethod === 'card' || body.paymentMethod === 'cash' ? body.paymentMethod : 'pix';
     const couponCode = typeof body.couponCode === 'string' ? body.couponCode.trim().toUpperCase() : '';
     const rawItems = Array.isArray(body.items) ? body.items : [];
 
@@ -317,8 +335,7 @@ export function createApp() {
     }
 
     const orderId = `ord-${crypto.randomUUID().slice(0, 8)}`;
-    const orderNumber = `BF-${1044 + state.orders.length}`;
-    const orderNsu = `BELLE-${Date.now()}`;
+    const orderNumber = `JC-${1044 + state.orders.length}`;
     const orderItems: OrderItem[] = [];
     let subtotal = 0;
     let itemCount = 0;
@@ -387,57 +404,6 @@ export function createApp() {
 
     const total = Number(Math.max(1, subtotal - discountAmount + shippingCost).toFixed(2));
 
-    const baseUrl = resolveBaseUrl(req);
-    const activeHandle = (process.env.INFINITEPAY_HANDLE || state.settings.infinitePayHandle || '').replace(/^[@$]/, '').trim();
-
-    let infinitePayUrl = '';
-    let checkoutMode: 'live' | 'sandbox' = 'sandbox';
-
-    if (activeHandle) {
-      try {
-        const ipItems = orderItems.map((it) => ({
-          quantity: it.quantity,
-          price: Math.round(it.unitPrice * 100),
-          description: `${it.productName} (${it.volume})`,
-        }));
-        if (shippingCost > 0) {
-          ipItems.push({
-            quantity: 1,
-            price: Math.round(shippingCost * 100),
-            description: `Frete ${resolvedShippingMethod}`,
-          });
-        }
-
-        const ipPayload = {
-          handle: activeHandle,
-          order_nsu: orderNsu,
-          redirect_url: `${baseUrl}/?order=${encodeURIComponent(orderId)}&payment=return`,
-          webhook_url: `${baseUrl}/api/infinitepay/webhook`,
-          items: ipItems,
-          customer: {
-            name: customerName,
-            email: customerEmail,
-            phone_number: customerPhone.replace(/\D/g, ''),
-          },
-        };
-
-        const ipResponse = await fetch('https://api.infinitepay.io/invoices/public/checkout/links', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(ipPayload),
-        });
-        if (ipResponse.ok) {
-          const ipData = (await ipResponse.json()) as { url?: string };
-          if (ipData?.url && typeof ipData.url === 'string') {
-            infinitePayUrl = ipData.url;
-            checkoutMode = 'live';
-          }
-        }
-      } catch {
-        // Fall back gracefully to sandbox checkout confirmation if network/merchant handle unavailable
-      }
-    }
-
     // Reserve stock
     for (const item of orderItems) {
       const prod = state.products.find((p) => p.id === item.productId);
@@ -469,9 +435,6 @@ export function createApp() {
       paymentMethod,
       paymentStatus: 'pendente',
       orderStatus: 'pendente',
-      infinitePayUrl,
-      infinitePayNsu: orderNsu,
-      checkoutMode,
       items: orderItems,
       itemCount,
       createdAt: nowIso,
@@ -481,76 +444,7 @@ export function createApp() {
     state.orders.unshift(order);
     persistState();
 
-    res.json({
-      order,
-      checkoutUrl: infinitePayUrl || null,
-      mode: checkoutMode,
-      confirmToken: checkoutMode === 'sandbox' ? signSandboxConfirmToken(order.id) : null,
-    });
-  });
-
-  // InfinitePay Webhook (automated payment confirmation)
-  app.post('/api/infinitepay/webhook', (req, res) => {
-    const configuredSecret = process.env.INFINITEPAY_WEBHOOK_SECRET;
-    if (configuredSecret) {
-      const provided =
-        (req.headers['x-infinitepay-secret'] as string) ||
-        (req.headers['x-webhook-secret'] as string) ||
-        '';
-      if (!provided || !safeCompareStrings(provided, configuredSecret)) {
-        res.status(401).json({ error: 'Assinatura de webhook inválida.' });
-        return;
-      }
-    }
-
-    const nsu = typeof req.body?.order_nsu === 'string' ? req.body.order_nsu : '';
-    const orderId = typeof req.body?.orderId === 'string' ? req.body.orderId : '';
-    const order = state.orders.find((o) => (nsu && o.infinitePayNsu === nsu) || (orderId && o.id === orderId));
-
-    if (!order) {
-      res.status(404).json({ error: 'Pedido não localizado.' });
-      return;
-    }
-
-    order.paymentStatus = 'pago';
-    if (order.orderStatus === 'pendente') {
-      order.orderStatus = 'pago';
-    }
-    order.updatedAt = new Date().toISOString();
-    persistState();
-
-    res.json({ ok: true, orderId: order.id, paymentStatus: order.paymentStatus });
-  });
-
-  // Sandbox confirmation endpoint (strictly verified via HMAC confirmToken for sandbox orders)
-  app.post('/api/checkout/confirm-sandbox', (req, res) => {
-    const orderId = typeof req.body?.orderId === 'string' ? req.body.orderId : '';
-    const confirmToken = typeof req.body?.confirmToken === 'string' ? req.body.confirmToken : '';
-    if (!orderId || !confirmToken) {
-      res.status(400).json({ error: 'Token de confirmação ausente.' });
-      return;
-    }
-
-    const expected = signSandboxConfirmToken(orderId);
-    if (!safeCompareStrings(confirmToken, expected)) {
-      res.status(403).json({ error: 'Token de confirmação inválido.' });
-      return;
-    }
-
-    const order = state.orders.find((o) => o.id === orderId && o.checkoutMode === 'sandbox');
-    if (!order) {
-      res.status(404).json({ error: 'Pedido sandbox não encontrado.' });
-      return;
-    }
-
-    order.paymentStatus = 'pago';
-    if (order.orderStatus === 'pendente') {
-      order.orderStatus = 'pago';
-    }
-    order.updatedAt = new Date().toISOString();
-    persistState();
-
-    res.json({ ok: true, order });
+    res.json({ order });
   });
 
   // Admin Auth Status (never exposes passwords)
@@ -650,9 +544,8 @@ export function createApp() {
       return;
     }
     try {
-      const cfgPath = path.resolve(process.cwd(), 'firebase-applet-config.json');
-      const cfg = JSON.parse(fs.readFileSync(cfgPath, 'utf8')) as { apiKey?: string };
-      if (!cfg.apiKey) {
+      const cfg = loadFirebaseWebConfig();
+      if (!cfg?.apiKey) {
         res.status(500).json({ error: 'Configuração Firebase ausente.' });
         return;
       }
@@ -753,7 +646,6 @@ export function createApp() {
         topProducts,
       },
       vercelBlobConfigured: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
-      infinitePayConfigured: Boolean(process.env.INFINITEPAY_HANDLE || state.settings.infinitePayHandle),
     });
   });
 
@@ -781,7 +673,7 @@ export function createApp() {
 
     if (process.env.BLOB_READ_WRITE_TOKEN) {
       try {
-        const blob = await put(`belle-fragrances/${finalName}`, buffer, {
+        const blob = await put(`jack-cosmeticos/${finalName}`, buffer, {
           access: 'public',
           contentType,
           token: process.env.BLOB_READ_WRITE_TOKEN,
@@ -833,7 +725,7 @@ export function createApp() {
       line,
       tags: Array.isArray(b.tags) && b.tags.length > 0 ? b.tags : [line],
       olfactoryFamily: typeof b.olfactoryFamily === 'string' && b.olfactoryFamily.trim() ? b.olfactoryFamily.trim() : 'Floral Sofisticado',
-      description: typeof b.description === 'string' && b.description.trim() ? b.description.trim() : 'Perfume artesanal Belle Fragrances.',
+      description: typeof b.description === 'string' && b.description.trim() ? b.description.trim() : 'Perfume ou cosmético oficial Jack Cosméticos.',
       volume: typeof b.volume === 'string' && b.volume.trim() ? b.volume.trim() : '50ml Parfum',
       price: Number(price.toFixed(2)),
       compareAtPrice: b.compareAtPrice ? Number(Number(b.compareAtPrice).toFixed(2)) : undefined,
@@ -952,8 +844,8 @@ export function createApp() {
   app.post('/api/admin/pdv', requireAdmin, (req, res) => {
     const b = req.body ?? {};
     const customerName = typeof b.customerName === 'string' && b.customerName.trim() ? b.customerName.trim() : 'Cliente Balcão (PDV)';
-    const customerPhone = typeof b.customerPhone === 'string' && b.customerPhone.trim() ? b.customerPhone.trim() : '71981856303';
-    const customerEmail = typeof b.customerEmail === 'string' && b.customerEmail.trim() ? b.customerEmail.trim() : 'pdv@bellefragrances.com.br';
+    const customerPhone = typeof b.customerPhone === 'string' && b.customerPhone.trim() ? b.customerPhone.trim() : '87999999999';
+    const customerEmail = typeof b.customerEmail === 'string' && b.customerEmail.trim() ? b.customerEmail.trim() : 'contato@jackcosmeticos.com.br';
     const paymentMethod: PaymentMethod =
       b.paymentMethod === 'pdv_cash' || b.paymentMethod === 'pdv_pix' ? b.paymentMethod : 'pdv_card';
     const discountAmount = Math.max(0, Number(b.discountAmount) || 0);
@@ -1107,14 +999,18 @@ export function createApp() {
       heroSubtitle: typeof b.heroSubtitle === 'string' && b.heroSubtitle.trim() ? b.heroSubtitle.trim().slice(0, 400) : state.settings.heroSubtitle,
       heroCtaText: typeof b.heroCtaText === 'string' && b.heroCtaText.trim() ? b.heroCtaText.trim().slice(0, 60) : state.settings.heroCtaText,
       heroImageUrl: typeof b.heroImageUrl === 'string' && isValidImageUrl(b.heroImageUrl) ? b.heroImageUrl : state.settings.heroImageUrl,
-      whatsappNumber: typeof b.whatsappNumber === 'string' && b.whatsappNumber.trim() ? b.whatsappNumber.replace(/\D/g, '').slice(0, 20) : state.settings.whatsappNumber,
+      whatsappNumber:
+        typeof b.whatsappNumber === 'string' && b.whatsappNumber.trim()
+          ? /^https?:\/\//i.test(b.whatsappNumber.trim()) || b.whatsappNumber.toLowerCase().includes('bit.ly/')
+            ? b.whatsappNumber.trim().slice(0, 180)
+            : b.whatsappNumber.replace(/\D/g, '').slice(0, 20)
+          : state.settings.whatsappNumber,
       whatsappMessage: typeof b.whatsappMessage === 'string' && b.whatsappMessage.trim() ? b.whatsappMessage.trim().slice(0, 300) : state.settings.whatsappMessage,
       instagramHandle: typeof b.instagramHandle === 'string' && b.instagramHandle.trim() ? b.instagramHandle.trim().slice(0, 60) : state.settings.instagramHandle,
       primaryColor: typeof b.primaryColor === 'string' && /^#[0-9A-Fa-f]{6}$/.test(b.primaryColor) ? b.primaryColor : state.settings.primaryColor,
       accentColor: typeof b.accentColor === 'string' && /^#[0-9A-Fa-f]{6}$/.test(b.accentColor) ? b.accentColor : state.settings.accentColor,
       freeShippingThreshold: Number.isFinite(Number(b.freeShippingThreshold)) ? Math.max(0, Number(b.freeShippingThreshold)) : state.settings.freeShippingThreshold,
       flatShippingFee: Number.isFinite(Number(b.flatShippingFee)) ? Math.max(0, Number(b.flatShippingFee)) : state.settings.flatShippingFee,
-      infinitePayHandle: typeof b.infinitePayHandle === 'string' ? b.infinitePayHandle.trim().slice(0, 80) : state.settings.infinitePayHandle,
       seoTitle: typeof b.seoTitle === 'string' && b.seoTitle.trim() ? b.seoTitle.trim().slice(0, 140) : state.settings.seoTitle,
       seoDescription: typeof b.seoDescription === 'string' && b.seoDescription.trim() ? b.seoDescription.trim().slice(0, 300) : state.settings.seoDescription,
       updatedAt: new Date().toISOString(),
@@ -1122,6 +1018,20 @@ export function createApp() {
     state.settings = next;
     persistState();
     res.json({ settings: next });
+  });
+
+  app.use('/api', (_req, res) => {
+    res.status(404).json({ error: 'Endpoint de API não encontrado.' });
+  });
+
+  app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
+    if (req.path.startsWith('/api')) {
+      res.status(500).json({
+        error: err instanceof Error ? err.message : 'Erro interno no servidor API.',
+      });
+      return;
+    }
+    next(err);
   });
 
   return app;

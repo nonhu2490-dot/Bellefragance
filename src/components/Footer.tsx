@@ -1,6 +1,5 @@
 import { ArrowRight, Check, Instagram, Lock, MessageCircle } from 'lucide-react';
 import React, { useState } from 'react';
-import { BRAND_LOGO_URL } from '../data/catalog';
 import { buildWhatsAppUrl } from '../lib/format';
 import { SiteSettings } from '../types/store';
 
@@ -32,7 +31,7 @@ export function Footer({ settings, onNavigate, onOpenAdmin }: FooterProps) {
         return;
       }
       setStatus('success');
-      setFeedback('Bem-vinda ao círculo exclusivo Belle Fragrances.');
+      setFeedback('Bem-vinda às novidades da Jack Cosméticos.');
       setEmail('');
     } catch {
       setStatus('error');
@@ -45,18 +44,23 @@ export function Footer({ settings, onNavigate, onOpenAdmin }: FooterProps) {
       <div className="max-w-[1280px] mx-auto px-6 py-16 grid grid-cols-1 md:grid-cols-12 gap-12">
         {/* Brand Column */}
         <div className="md:col-span-4 space-y-4">
-          <div className="bg-transparent">
-            <img
-              src={BRAND_LOGO_URL}
-              alt={settings.brandName}
-              referrerPolicy="no-referrer"
-              className="h-20 w-auto max-w-[220px] object-contain bg-transparent drop-shadow-[0_1px_2px_rgba(22,20,18,0.16)] dark:drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)]"
-            />
+          <div className="inline-flex items-baseline gap-2.5">
+            <span className="font-serif-display text-3xl italic font-semibold text-[#B88A3B] dark:text-[#D1A654]">
+              JC
+            </span>
+            <div className="flex flex-col leading-none">
+              <span className="font-serif-display text-2xl font-semibold tracking-tight text-[#161412] dark:text-[#F6F1E7]">
+                {settings.brandName}
+              </span>
+              <span className="text-[10px] uppercase tracking-[0.24em] text-[#5C5346] dark:text-[#B6AA99] mt-1">
+                Serra Talhada · Pernambuco
+              </span>
+            </div>
           </div>
           <p className="text-sm text-[#5C5346] dark:text-[#B6AA99] leading-relaxed max-w-sm">
-            {settings.slogan} Alta perfumaria artesanal brasileira com óleos essenciais selecionados e concentração Parfum de longa fixação.
+            {settings.slogan} Entregas e retiradas em Serra Talhada - PE e envio pelos Correios para todo o Brasil.
           </p>
-          <div className="flex items-center gap-4 pt-2">
+          <div className="flex flex-wrap items-center gap-4 pt-2">
             <a
               href={`https://instagram.com/${settings.instagramHandle.replace(/^@/, '')}`}
               target="_blank"
@@ -64,7 +68,7 @@ export function Footer({ settings, onNavigate, onOpenAdmin }: FooterProps) {
               className="inline-flex items-center gap-2 text-xs font-medium text-[#161412] dark:text-[#F6F1E7] hover:text-[#0E3B2C] dark:hover:text-[#D1A654]"
             >
               <Instagram className="w-4 h-4" />
-              <span>{settings.instagramHandle}</span>
+              <span>Instagram Oficial</span>
             </a>
             <a
               href={buildWhatsAppUrl(settings.whatsappNumber, settings.whatsappMessage)}
@@ -73,7 +77,7 @@ export function Footer({ settings, onNavigate, onOpenAdmin }: FooterProps) {
               className="inline-flex items-center gap-2 text-xs font-medium text-[#161412] dark:text-[#F6F1E7] hover:text-[#0E3B2C] dark:hover:text-[#D1A654]"
             >
               <MessageCircle className="w-4 h-4" />
-              <span>71 98185-6303</span>
+              <span>WhatsApp Oficial</span>
             </a>
           </div>
         </div>
@@ -81,7 +85,7 @@ export function Footer({ settings, onNavigate, onOpenAdmin }: FooterProps) {
         {/* Institutional Links */}
         <div className="md:col-span-2 space-y-3">
           <h4 className="text-xs font-semibold tracking-wider uppercase text-[#5C5346] dark:text-[#B6AA99]">
-            Ateliê
+            Loja Online
           </h4>
           <ul className="space-y-2.5 text-sm">
             <li>
@@ -90,7 +94,7 @@ export function Footer({ settings, onNavigate, onOpenAdmin }: FooterProps) {
                 onClick={() => onNavigate('colecao')}
                 className="hover:underline underline-offset-4 cursor-pointer"
               >
-                Coleção Parfum
+                Catálogo Completo
               </button>
             </li>
             <li>
@@ -99,7 +103,7 @@ export function Footer({ settings, onNavigate, onOpenAdmin }: FooterProps) {
                 onClick={() => onNavigate('sobre')}
                 className="hover:underline underline-offset-4 cursor-pointer"
               >
-                Sobre a Belle
+                Sobre Nós
               </button>
             </li>
             <li>
@@ -108,7 +112,7 @@ export function Footer({ settings, onNavigate, onOpenAdmin }: FooterProps) {
                 onClick={() => onNavigate('diario')}
                 className="hover:underline underline-offset-4 cursor-pointer"
               >
-                Diário Olfativo
+                Dicas de Beleza
               </button>
             </li>
             <li>
@@ -117,7 +121,7 @@ export function Footer({ settings, onNavigate, onOpenAdmin }: FooterProps) {
                 onClick={() => onNavigate('contato')}
                 className="hover:underline underline-offset-4 cursor-pointer"
               >
-                Contato & Consultoria
+                Contato & Pedidos
               </button>
             </li>
           </ul>
@@ -126,23 +130,23 @@ export function Footer({ settings, onNavigate, onOpenAdmin }: FooterProps) {
         {/* Guarantees */}
         <div className="md:col-span-2 space-y-3">
           <h4 className="text-xs font-semibold tracking-wider uppercase text-[#5C5346] dark:text-[#B6AA99]">
-            Confiança
+            Atendimento
           </h4>
           <ul className="space-y-2.5 text-sm text-[#5C5346] dark:text-[#B6AA99]">
-            <li>InfinitePay Checkout</li>
-            <li>Pix com Taxa Zero</li>
-            <li>Cartão em até 12x</li>
-            <li>Compra 100% Protegida</li>
+            <li>Natura · Eudora · O Boticário</li>
+            <li>Entrega / Retirada Serra Talhada</li>
+            <li>Correios PAC & SEDEX</li>
+            <li>Pix ou Cartão até 12x</li>
           </ul>
         </div>
 
         {/* Newsletter */}
         <div className="md:col-span-4 space-y-3">
           <h4 className="text-xs font-semibold tracking-wider uppercase text-[#5C5346] dark:text-[#B6AA99]">
-            Lançamentos & Edições Privadas
+            Promoções & Lançamentos
           </h4>
           <p className="text-sm text-[#5C5346] dark:text-[#B6AA99]">
-            Receba em primeira mão novos lotes artesanais e convites privados.
+            Receba novidades Natura, Eudora, O Boticário e ofertas especiais de presente.
           </p>
           <form onSubmit={handleNewsletter} className="flex gap-2">
             <input
@@ -174,7 +178,7 @@ export function Footer({ settings, onNavigate, onOpenAdmin }: FooterProps) {
       <div className="border-t border-[#E5DEC9] dark:border-[#2F2A24]">
         <div className="max-w-[1280px] mx-auto px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#5C5346] dark:text-[#B6AA99]">
           <p>
-            © {new Date().getFullYear()} {settings.brandName}. Perfumaria Artesanal Brasileira.
+            © {new Date().getFullYear()} {settings.brandName}. Serra Talhada - PE.
           </p>
           <div className="flex items-center gap-6">
             <span>Frete grátis acima de R$ {settings.freeShippingThreshold.toFixed(0)}</span>

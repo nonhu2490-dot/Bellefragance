@@ -14,38 +14,38 @@ interface OlfactoryChapter {
 
 const CHAPTERS: OlfactoryChapter[] = [
   {
-    id: 'florais',
+    id: 'natura',
     index: '01',
-    title: 'Florais Luminosos',
-    subtitle: 'Lilly Belle · Adore Belle · Idol Belle',
-    notes: 'Lírio Casablanca · Rosa Turca · Ylang-Ylang',
+    title: 'Natura Perfumaria',
+    subtitle: 'Essencial · Una Artisan · Luna Radiante',
+    notes: 'Flores Brancas · Priprioca · Madeiras Nobres',
     filterKey: 'Feminina',
     imageUrl: IMG_FEM_GOLD,
   },
   {
-    id: 'gourmand',
+    id: 'boticario',
     index: '02',
-    title: 'Sedução & Gourmand',
-    subtitle: 'Good Belle · Ruby Scandal · Belle Vie',
-    notes: 'Tuberosa · Cacau Torrado · Mel Dourado',
+    title: 'O Boticário & Eudora',
+    subtitle: 'Lily · La Victorie Intense · Coffee Woman',
+    notes: 'Lírios Franceses · Pimenta Rosa · Café Arábica',
     filterKey: 'Mais Vendidos',
     imageUrl: HERO_IMAGE,
   },
   {
-    id: 'nicho',
+    id: 'corpo-kits',
     index: '03',
-    title: 'Nicho & Compartilháveis',
-    subtitle: 'Erba One · Lancelot',
-    notes: 'Cítricos Sicilianos · Baunilha Bourbon · Âmbar',
+    title: 'Corpo, Banho & Mimos',
+    subtitle: 'Tododia 400ml · Kit Siàge Nutri Rosé',
+    notes: 'Nutrição Prebiótica · Presentes Mimosos e Especiais',
     filterKey: 'Unissex',
     imageUrl: IMG_ATELIER_BOTANICAL,
   },
   {
-    id: 'amadeirados',
+    id: 'masculinos',
     index: '04',
-    title: 'Amadeirados Nobres',
-    subtitle: 'Asaad · Versazi Blu · My Name',
-    notes: 'Pimenta Preta · Ambroxan · Vetiver Haitiano',
+    title: 'Linhas Masculinas',
+    subtitle: 'Malbec · The Blend Bourbon · Homem Essence',
+    notes: 'Carvalho Francês · Cardamomo · Baunilha Bourbon',
     filterKey: 'Masculina',
     imageUrl: IMG_MASC_OBSIDIAN,
   },
@@ -55,11 +55,8 @@ interface OlfactoryGalleryStripProps {
   onSelectChapter: (filter: 'Feminina' | 'Masculina' | 'Unissex' | 'Mais Vendidos') => void;
 }
 
-/**
- * Skiper UI & Awwwards-inspired horizontal expanding editorial panels.
- */
 export function OlfactoryGalleryStrip({ onSelectChapter }: OlfactoryGalleryStripProps) {
-  const [activeId, setActiveId] = useState<string>('gourmand');
+  const [activeId, setActiveId] = useState<string>('boticario');
 
   return (
     <div className="max-w-[1280px] mx-auto px-6 pt-12 pb-4">

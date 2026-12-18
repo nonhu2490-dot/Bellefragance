@@ -36,7 +36,7 @@ export function ProductCard({ product, onSelect, onAddToCart }: ProductCardProps
           <>
             <img
               src={product.imageUrl}
-              alt={`${product.name} — Perfume artesanal Belle Fragrances inspirado em ${product.inspiration}`}
+              alt={`${product.name} — ${product.inspiration} | Jack Cosméticos`}
               referrerPolicy="no-referrer"
               loading="lazy"
               onError={() => setImgFailed(true)}
@@ -47,7 +47,7 @@ export function ProductCard({ product, onSelect, onAddToCart }: ProductCardProps
             {secondaryImage && (
               <img
                 src={secondaryImage}
-                alt={`${product.name} — Detalhe editorial`}
+                alt={`${product.name} — Detalhe`}
                 referrerPolicy="no-referrer"
                 loading="lazy"
                 className="absolute inset-0 w-full h-full object-cover opacity-0 scale-[1.04] group-hover:opacity-100 group-hover:scale-100 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
@@ -98,7 +98,7 @@ export function ProductCard({ product, onSelect, onAddToCart }: ProductCardProps
               e.stopPropagation();
               onSelect(product);
             }}
-            aria-label={`Ver pirâmide olfativa de ${product.name}`}
+            aria-label={`Ver detalhes de ${product.name}`}
             className="p-2.5 rounded-full bg-[#FAF8F4] text-[#161412] hover:bg-[#E3BC73] transition-colors cursor-pointer shadow-lg"
           >
             <Eye className="w-4 h-4" />
@@ -114,11 +114,13 @@ export function ProductCard({ product, onSelect, onAddToCart }: ProductCardProps
             <div className="flex items-center gap-1.5 min-w-0">
               <span>{product.line}</span>
               <span aria-hidden="true">·</span>
-              <span className="truncate">Insp. {product.inspiration}</span>
+              <span className="truncate font-medium text-[#0E3B2C] dark:text-[#D1A654]">
+                {product.inspiration}
+              </span>
             </div>
             {(product.isNew || product.bestseller) && (
               <span className="font-medium text-[#B88A3B] dark:text-[#D1A654] shrink-0">
-                {product.isNew ? 'Lançamento' : 'Signature'}
+                {product.isNew ? 'Novidade' : 'Destaque'}
               </span>
             )}
           </div>

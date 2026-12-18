@@ -3,25 +3,25 @@
 
 @layer base {
   :root {
-    --belle-canvas: #FAF8F4;
-    --belle-surface: #FFFFFF;
-    --belle-silk: #F2ECE1;
-    --belle-border: #E5DEC9;
-    --belle-ink: #161412;
-    --belle-muted: #5C5346;
-    --belle-emerald: #0E3B2C;
-    --belle-gold: #B88A3B;
+    --jsc-canvas: #FAF8F4;
+    --jsc-surface: #FFFFFF;
+    --jsc-silk: #F2ECE1;
+    --jsc-border: #E5DEC9;
+    --jsc-ink: #161412;
+    --jsc-muted: #5C5346;
+    --jsc-emerald: #0E3B2C;
+    --jsc-gold: #B88A3B;
   }
 
   .dark {
-    --belle-canvas: #11100E;
-    --belle-surface: #1A1815;
-    --belle-silk: #221F1B;
-    --belle-border: #2F2A24;
-    --belle-ink: #F6F1E7;
-    --belle-muted: #B6AA99;
-    --belle-emerald: #175C45;
-    --belle-gold: #D1A654;
+    --jsc-canvas: #11100E;
+    --jsc-surface: #1A1815;
+    --jsc-silk: #221F1B;
+    --jsc-border: #2F2A24;
+    --jsc-ink: #F6F1E7;
+    --jsc-muted: #B6AA99;
+    --jsc-emerald: #175C45;
+    --jsc-gold: #D1A654;
   }
 
   html, body {
